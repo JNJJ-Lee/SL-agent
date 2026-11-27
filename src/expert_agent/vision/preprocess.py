@@ -5,8 +5,6 @@ from pathlib import Path
 
 import numpy as np
 from astropy.io import fits
-from astropy.wcs import WCS
-from astropy.wcs.utils import proj_plane_pixel_scales
 
 from ..core.config import VisionConfig
 
@@ -104,6 +102,8 @@ def load_image(path: str | Path, band: str) -> ImageData:
             if flux_name in hdul:
                 data = np.asarray(hdul[flux_name].data, dtype="=f8")
                 try:
+                    from astropy.wcs import WCS
+                    from astropy.wcs.utils import proj_plane_pixel_scales
                     candidate_wcs = WCS(hdul[flux_name].header)
                     wcs = candidate_wcs.celestial if candidate_wcs.has_celestial else None
                     scales = (
@@ -138,6 +138,8 @@ def load_image(path: str | Path, band: str) -> ImageData:
                 rms = np.full(data.shape, sigma, dtype=float)
                 supplied_rms = False
                 try:
+                    from astropy.wcs import WCS
+                    from astropy.wcs.utils import proj_plane_pixel_scales
                     candidate_wcs = WCS(hdul[0].header)
                     wcs = candidate_wcs.celestial if candidate_wcs.has_celestial else None
                     scales = (

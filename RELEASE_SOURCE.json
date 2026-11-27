@@ -3,8 +3,12 @@
   "source": "c49c29bd1f95a6d0bce79bfddfd0d74e8c611c96",
   "code_only": true,
   "files": {
+    ".gitattributes": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992",
+    ".gitignore": "62823386a117076a8456c4781eb85cbddc3e2dbcd40d3430a810e02d6a2a1b39",
     "pyproject.toml": "0d6574296a7c7d0e5b65d8b09a173cdaa3a1ff805aac61ed6b456b74d8866ca5",
+    "README.md": "8fa0f5586511af5bed92a00f80ceb2d0cc7d6010a8177394fc2416dbb9b92510",
     "requirements.txt": "244e92ba528d1694f16d633e7d19482fe38639f558ace321667b2ee2fe722f40",
+    "run_traditional.py": "463d51659993845f4f5f5fe74209b821b75f23454e31deac19a86eb3b30ee8cd",
     "scripts/analyse_manual_colour_geometry_batch.py": "3edbb807c43cb998c13f9bdcf5fec56fbcfdf7ecadf8af829c9294b3ee30b501",
     "scripts/analyze_ab_grade_boundary.py": "134bd03a14d6dbe028eca8f155eafee6f4e5a1b935454e3280c8a9318ffcb679",
     "scripts/build_reviewed_manual_masks.py": "9514a6db90bf025d7eb5bb96dd8b766af3e0eb8a454bcf49b933254cc9b07941",
@@ -13,6 +17,7 @@
     "scripts/compare_foreground_minimum_boundary.py": "22c00ce39fb1976c702358af0c80134f480406539e86fce8b539632b537e7886",
     "scripts/export_colour_rule_dataset.py": "4c15e9909a3cba55870e9fe657285a29ee7fd8cfb66dfd81880640c0aa0de740",
     "scripts/independent_colour_measurement.py": "886fe4b03dedc4ae1e9f04c2a150b8420e922c0db268aa047cbd5ba8d4615357",
+    "scripts/portable_smoke.py": "8475a8a06335c74e3fd14c0385a834e3c6387e95369d4181c2971d92a60fc578",
     "scripts/prepare_unresolved_colour_pair_review.py": "20b36c7a48f9f7ac258c1b1287c242046952e5edb3a59ee4ef482037c25689dc",
     "scripts/review_colour_structures.py": "a0e98f033b0ff55ff55e46ba9b62e9217fba7e54a6d429b0366472c1b97fcf0e",
     "scripts/review_geometry_ab_boundary.py": "dac136a89284ca4a8ea9079b0efeac3b5b71da6ae4725579b7418457661f615f",
@@ -45,6 +50,7 @@
     "tests/test_summary_cn.py": "0aa4623b54407773c68293f47edaa2c3e962d3d4ea327a8fb3ce51cbd4ef5ec6",
     "tests/test_ui_project.py": "5c4512e06eb6a1c82a0ea98eca55af156ec8bd850eda65565a26d397721971ec",
     "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".github/workflows/portable.yml": "faf1f2ee1cd44c9634db8141f48405e24cb5cbc40408e7ddf0f1aba798995e60",
     "src/expert_agent/cli.py": "45e1fb2e56f1ad4b2354b79e66bdf7c1cae186d847c68f7d1b61486b79e291db",
     "src/expert_agent/test_agent.py": "8dd786d419181e51ade7dbb4a7b308c29670ac53ec8504dc5dfd491b59eed681",
     "src/expert_agent/__init__.py": "7b56ac048c426b254d32e54d8c18d99a23b0c24b38c70875db69702db425b7ef",
@@ -105,7 +111,7 @@
     "src/expert_agent/vision/foreground_models.py": "35cda035828f933cc31921bafa518f6368eb331e46bae7ff152399daaa06978c",
     "src/expert_agent/vision/foreground_review.py": "e5c12dba25f0e12fd3bf2e4fd4293d776fef3d692b417d2983cd53bc22a18cb7",
     "src/expert_agent/vision/pipeline.py": "a98b5fdcccc1b503b5c1f706402863ef5ee209cfb48d8ad2a681606dd2437632",
-    "src/expert_agent/vision/preprocess.py": "b302785c4ab5ce7a3a48e33c99a27a79dcc0a9576b46782aeacb5c01ded59efa",
+    "src/expert_agent/vision/preprocess.py": "fbb7873132eff11e2f535d68a9b42abdd98fd5057f7b9edafd08ae63df7efa62",
     "src/expert_agent/vision/segmentation.py": "e605570d47007478bbe24e2fc884c6d36a700b75bca35b57fdb722ea69f743ae",
     "src/expert_agent/vision/structure_audit.py": "52a6a9f5101646eb60840cc1e22d2d954e42d9e3db19c81812816eec1d85c299",
     "src/expert_agent/vision/summary_cn.py": "71dc4e9a2535fa9b556c28ea8e17480656c66a40455bed2362aeeb4a6bf743d5",
@@ -121,5 +127,12 @@
     "budget ledgers",
     "generated HTML",
     "Git parent history"
-  ]
+  ],
+  "compatibility_patches": {
+    "src/expert_agent/vision/preprocess.py": {
+      "original_sha256": "b302785c4ab5ce7a3a48e33c99a27a79dcc0a9576b46782aeacb5c01ded59efa",
+      "reason": "Load optional WCS inside existing guarded branch, so optional DLL import failure does not prevent native-pixel analysis."
+    }
+  },
+  "portable_update": "new user-input entry, bundled model assets where required, no historical inventory requirement"
 }

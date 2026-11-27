@@ -14,3 +14,6 @@ outputs/
 *.hdf5
 *.png
 *.jpg
+build/
+dist/
+*.egg-info/
