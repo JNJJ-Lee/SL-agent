@@ -1,0 +1,18 @@
+{
+  "version": "ordinary_graph_selection_20261029_v1",
+  "registered_before_full100_scan": true,
+  "excluded_difficult_orders": [1, 3, 13, 42, 50, 71],
+  "foreground_global_pass_required": true,
+  "core_residual_unreliable_allowed": false,
+  "minimum_body_regions": 1,
+  "minimum_local_measurements": 2,
+  "all_regions_require_local_measurement": true,
+  "all_apertures_require_measured_finite_contrast_and_positive_nominal_noise": true,
+  "positions_require_original_domain": true,
+  "selection_uses_signal_sign_or_grade": false,
+  "rank": ["region_count", "measurement_count", "processing_relation_count", "exposure_digest"],
+  "roles": ["simple", "with_T", "with_W"],
+  "distinct_exposure_groups": true,
+  "classification": "engineering_simple_candidates_not_visual_acceptance",
+  "empirical_lens_threshold": false
+}

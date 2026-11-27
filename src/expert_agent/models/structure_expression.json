@@ -1,0 +1,22 @@
+{
+  "schema": "structure_expression_config_v1",
+  "parameters": {
+    "sigma_psf": 0.5,
+    "peak_distance_psf": 0.75,
+    "prominence": 4.0,
+    "saddle_fraction": 0.0,
+    "edge_fraction": 0.0,
+    "edge_floor": 0.0
+  },
+  "inference_reads_human_masks": false,
+  "scope": "spatial_signal_parts_not_physical_lens_images",
+  "calibration_choice": "s0.5_p4.0_r0.0_e0.0_f0.0",
+  "calibration_report_sha256": "367f66bcbbff193bbbfd6abc13b5bbbe792b250b12c8a23101c9a243f63f7f65",
+  "calibration_manifest_sha256": "a5c28b6d3684615012345bb79f7643c4a8af946008bae359dce13987b7cc541e",
+  "training_objects": 204,
+  "calibration_objects": 53,
+  "known_development_objects": 71,
+  "grades_read": false,
+  "frozen_support_model_sha256": "b4fbb5d1e22e46958c3c303f348573d420219c29a43fb6e7ed236c5a6d614ab8",
+  "scientific_noise_limit": "Nominal diagonal RMS, not calibrated detection significance; uncertain support retained."
+}

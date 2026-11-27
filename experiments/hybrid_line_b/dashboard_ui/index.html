@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>LensAgent · B线流程总览</title>
+<style>/* INLINE_CSS */</style>
+</head>
+<body class="canvas-shell">
+<button id="sidebar-scrim" hidden aria-label="关闭样本列表"></button>
+<section id="canvas-sample" aria-label="当前样本信息"><strong id="canvas-sample-title"></strong><small id="canvas-sample-meta"></small></section>
+<aside id="sidebar">
+  <div class="brand"><span class="brand-icon">L</span><div>LensAgent<small>B线 · 混合调查</small></div></div>
+  <label class="search"><span>⌕</span><input id="search" type="search" placeholder="查找样本或版本" aria-label="查找样本或版本"></label>
+  <label class="search"><input id="node-search" type="search" placeholder="搜索模块 / 操作" aria-label="搜索流程节点"></label><nav id="node-nav" class="node-navigation" aria-label="流程目录"></nav><div class="sidebar-label">样本与运行</div><nav id="run-list" aria-label="样本运行"></nav>
+  <footer class="side-footer"><span class="offline-dot"></span>本地只读 · 不调用模型<button id="version-button" class="text-button">版本与同步说明 ↗</button></footer>
+</aside>
+<div class="workspace">
+  <header class="topbar"><button id="menu" class="icon-button sidebar-toggle" aria-label="切换样本侧栏" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 5v14"/></svg></button><span class="backend-heading">实验工作台 <span class="crumb">/ 详细后端</span></span><div class="top-actions"><button id="return-canvas" class="quiet-button">返回画布</button><button id="reload" class="quiet-button">刷新</button><button id="reference-button" class="quiet-button">人工对照</button><button id="version-short" class="version-chip">展示版本</button><button id="all-trees" class="quiet-button">展开全部调查树</button><button id="enter-backend" class="quiet-button">详细流程 ↗</button></div></header>
+  <main id="main" tabindex="-1">
+    <section class="hero"><div class="eyebrow">VISUAL INVESTIGATION</div><div class="hero-title"><h1 id="run-title">正在载入</h1><span id="run-state" class="pill"></span></div><p id="run-subtitle" class="muted"></p><div id="metrics" class="metrics"></div></section>
+    <div class="view-switch segmented"><button id="canvas-view" class="selected">调查画布</button><button id="detail-view">详细过程 HTML</button></div>
+    <section id="canvas-section"><div class="section-heading"><div><h2>调查如何推进</h2><p class="muted">主线与真实调查分支 · 节点结束 ≠ 科学确认</p></div></div><div id="investigation-canvas"></div></section>
+    <section id="detail-section" class="flow-section" hidden><div class="section-heading"><div><h2>从输入到评级</h2><p class="muted">点开任意节点，查看图像、操作和留下的问题。</p></div><div class="segmented"><button id="compact" class="selected" aria-pressed="true">流程缩略</button><button id="expand" aria-pressed="false">展开全部</button></div></div><div id="flow" class="flow" aria-label="完整流程节点"></div></section>
+    <div id="content"></div>
+    <footer class="page-footer"><span id="generated"></span><span>节点结束 ≠ 科学正确 · ABC待校准</span></footer>
+  </main>
+</div>
+<aside id="node-drawer" hidden aria-label="节点详情"><div class="drawer-toolbar"><button id="drawer-detail" class="quiet-button">查看完整程序过程 ↗</button><button id="drawer-close" class="icon-button" aria-label="关闭节点详情">×</button></div><div id="drawer-content"></div></aside>
+<dialog id="image-dialog" class="image-dialog"><div class="image-toolbar"><div><strong id="image-title"></strong><small id="image-caption"></small></div><div class="zoom-controls"><button id="zoom-out" class="quiet-button" aria-label="缩小图像">−</button><span id="zoom-label">100%</span><button id="zoom-in" class="quiet-button" aria-label="放大图像">＋</button><button id="zoom-fit" class="quiet-button">适应</button><button id="zoom-native" class="quiet-button">100%</button><button id="image-close" class="icon-button" aria-label="关闭图像">×</button></div></div><div id="image-viewport"><img id="full-image" alt=""></div></dialog>
+<dialog id="version-dialog" class="version-dialog"><div class="dialog-heading"><h2>版本与同步</h2><button id="version-close" class="icon-button" aria-label="关闭版本说明">×</button></div><div id="version-content"></div></dialog>
+<script id="dashboard-data" type="application/json">DASHBOARD_JSON</script>
+<script>/* INLINE_JS */</script>
+</body></html>

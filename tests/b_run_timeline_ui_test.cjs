@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('experiments/hybrid_line_b/dashboard_ui/app.js','utf8').replace(/\r\n/g,'\n');
+const element={textContent:JSON.stringify({data:{runs:[],images:{}},release:{}}),addEventListener(){}};
+const window={addEventListener(){}},document={getElementById:()=>element,addEventListener(){}};
+vm.runInNewContext(source.replace(/  render\(\);\n\}\)\(\);\n$/,'  window.sortHistory=chronologicalHistory; window.runTime=runTime;\n})();\n'),{window,document,location:{hash:'#canvas'}});
+const rows=[{id:'old',timeline:{sort_epoch:1}},{id:'missing'},{id:'new',timeline:{sort_epoch:3}},{id:'middle',timeline:{sort_epoch:2}}];
+assert.deepEqual(Array.from(window.sortHistory(rows),r=>r.id),['new','middle','old','missing']);
+assert.equal(rows[0].id,'old');
+const text=window.runTime({timeline:{source:'recorded_operations',first_at:'2026-11-26T16:00:00Z'}});
+assert.ok(text.includes('操作记录')&&text.includes('2026/11/27')&&text.includes('北京时间'));
+assert.equal(window.runTime({}),'时间未记录');
+console.log('History chronology, missing dates and explicit Shanghai timezone passed.');

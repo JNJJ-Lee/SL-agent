@@ -1,0 +1,2116 @@
+{
+  "version": "scientific_foundation_20261029_v1",
+  "status": "semantic_foundation_not_calibrated_classifier",
+  "sources": {
+    "PROJECT": {
+      "kind": "project_constraint",
+      "title": "项目目标、用户边界与科学决策表",
+      "locator": "PROJECT_DIRECTION_CN.md; docs/20261029_backend_architecture/科学决策表与节点合同_CN.md",
+      "supports": "运行边界、证据作用域和工程分工；不是物理定律"
+    },
+    "LEGACY": {
+      "kind": "legacy_scientific_material",
+      "title": "R01-R58继承清单及现有科学知识",
+      "locator": "docs/20261028_backend_design/旧规则继承与重构清单_CN.md; src/expert_agent/skills/lens_numeric_adjudication.md; src/expert_agent/knowledge/",
+      "supports": "被审查的科学问题与证据政策；旧经验值不直接继承"
+    },
+    "EUCLID": {
+      "kind": "primary_paper",
+      "title": "Euclid Q1 Engine A v1, Sections 6-7",
+      "locator": "https://arxiv.org/html/2503.15324v1#S6",
+      "supports": "专家视觉等级与后续物理建模分开；不覆盖项目标签版本或切点"
+    },
+    "TREU": {
+      "kind": "scientific_review",
+      "title": "Treu 2010 Strong Lensing by Galaxies",
+      "locator": "https://arxiv.org/abs/1003.5567",
+      "supports": "透镜映射、形态及物理确认背景；不提供本项目经验阈值"
+    },
+    "KOCHANEK": {
+      "kind": "scientific_review",
+      "title": "Kochanek 2004 Saas-Fee lectures",
+      "locator": "https://ned.ipac.caltech.edu/level5/March04/Kochanek2/paper.pdf",
+      "supports": "多像/弧/环、映射以及颜色与尘埃/时变等适用背景；不将这些机制自动当本例事实"
+    },
+    "SUGOHI": {
+      "kind": "primary_paper",
+      "title": "SuGOHI I / YattaLens",
+      "locator": "https://arxiv.org/abs/1704.01585",
+      "supports": "透镜搜索与比较模型先例；本阶段不新增拟合"
+    }
+  },
+  "rules": {
+    "SCI-DATA": {
+      "id": "SCI-DATA",
+      "version": "1.0.0",
+      "title": "输入与固定参考",
+      "kind": "process_constraint",
+      "statement": "科学判断必须绑定可追溯输入、固定光参考中心、PSF、坐标域和实现版本。",
+      "applicability": "全部输入；质量限制按实际影响范围传递。",
+      "subject_kinds": [
+        "LensSystemHypothesis",
+        "CoverageLimitation"
+      ],
+      "required_premises": [
+        "input_context_bound"
+      ],
+      "program_role": "核验输入/版本/坐标和有效域；保存可用性与override来源。",
+      "llm_role": "判断已知限制影响哪些解释，不将局部警告扩成全图否决。",
+      "allowed_propositions": [
+        "input_context_applicability"
+      ],
+      "forbidden_inferences": [
+        "光中心自动等于质量中心",
+        "为迎合构型挪中心",
+        "绑定失败当非透镜"
+      ],
+      "unknown_policy": "不可追溯是工程失败；可追溯的局部缺测保留范围。",
+      "counterexample": "一个核区不可用，不抹去远处可靠局部测量。",
+      "legacy_ids": [
+        "R01",
+        "R02",
+        "R04",
+        "R09",
+        "R44",
+        "R47",
+        "R55",
+        "R56"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-COVERAGE": {
+      "id": "SCI-COVERAGE",
+      "version": "1.0.0",
+      "title": "完整观测与发现覆盖",
+      "kind": "scientific_interpretation",
+      "statement": "当前记录只说明已保留的观测，不能证明所有真实结构都已发现。",
+      "applicability": "全部B/W/T和池内外覆盖说明。",
+      "subject_kinds": [
+        "CoverageLimitation",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "observation_inventory_bound"
+      ],
+      "program_role": "保留完整观测和局部测量索引及覆盖来源。",
+      "llm_role": "组合观测时保留未使用项与未定位限制。",
+      "allowed_propositions": [
+        "discovery_coverage_description"
+      ],
+      "forbidden_inferences": [
+        "没节点等于没结构",
+        "先丢弃W/T再推理"
+      ],
+      "unknown_policy": "未知召回不当负证据，也不阻止其他解释继续。",
+      "counterexample": "遗漏延展不能被改写为不存在或模糊检出。",
+      "legacy_ids": [
+        "R05",
+        "R06",
+        "R45"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-DEFINITIONS": {
+      "id": "SCI-DEFINITIONS",
+      "version": "1.0.0",
+      "title": "量的定义、单位与适用性",
+      "kind": "calculation_contract",
+      "statement": "只有定义和单位一致的量才能比较；采样宽度、处理mask几何与源本征形态必须区分。",
+      "applicability": "任何数值条件；仪器/数学定义不随ABC调参。",
+      "subject_kinds": [
+        "LocalMeasurement",
+        "RelationFact",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "measurement_definition_bound"
+      ],
+      "program_role": "给出方法、单位、PSF、相关性与可测状态，拒绝非有限数。",
+      "llm_role": "按实际测法解释局限，不能凭同名字段认作同一物理量。",
+      "allowed_propositions": [
+        "measurement_definition_applicability"
+      ],
+      "forbidden_inferences": [
+        "Hessian轴等于绕中心切向",
+        "mask宽等于本征源宽",
+        "名义噪声等于总误差"
+      ],
+      "unknown_policy": "定义不匹配则该比较未知，不伪造换算。",
+      "counterexample": "某处理区很宽，不足以断言背景源很宽。",
+      "legacy_ids": [
+        "R08",
+        "R10",
+        "R37",
+        "R56"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY",
+        "TREU"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-SIGNAL": {
+      "id": "SCI-SIGNAL",
+      "version": "1.0.0",
+      "title": "局部信号与身份分开",
+      "kind": "scientific_interpretation",
+      "statement": "测得局部对比和名义信噪说明该测法下的局部响应，不单独证明天体身份或透镜起源。",
+      "applicability": "固定位置、孔径、背景和测量域内的带符号结果。",
+      "subject_kinds": [
+        "LocalMeasurement",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "local_contrast_measured"
+      ],
+      "program_role": "读取有符号局部值、控制域和名义噪声，不求虚构独立总SNR。",
+      "llm_role": "说明当前信号能支持哪一局部条件、误差尚缺什么。",
+      "allowed_propositions": [
+        "local_signal_condition"
+      ],
+      "forbidden_inferences": [
+        "正残差或高SNR证明透镜",
+        "负局部对比否定整个系统"
+      ],
+      "unknown_policy": "缺测不当负值；测到的负值不丢弃，其作用只限所查条件。",
+      "counterexample": "前景残留可以很亮；局部低谷也不否定远处观测。",
+      "legacy_ids": [
+        "R10",
+        "R34",
+        "R37"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-RAW-RESIDUAL": {
+      "id": "SCI-RAW-RESIDUAL",
+      "version": "1.0.0",
+      "title": "原图、模型与残差的一致范围",
+      "kind": "scientific_interpretation",
+      "statement": "同位置原图/模型/残差是相关的测量视图，应联合说明前景混入和相减依赖。",
+      "applicability": "同一曝光、同一原生位置和对应测法。",
+      "subject_kinds": [
+        "LocalMeasurement",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "same_location_views_bound"
+      ],
+      "program_role": "保留原图/模型/残差符号及可测状态和共同来源。",
+      "llm_role": "解释表面冲突，保留模型偏差和被前景淹没等竞争可能。",
+      "allowed_propositions": [
+        "raw_residual_dependence"
+      ],
+      "forbidden_inferences": [
+        "原图不突出就假",
+        "扣除后清楚就真",
+        "同曝光视图当独立确认"
+      ],
+      "unknown_policy": "无法隔离前景时只说明依赖，不能补造源通量。",
+      "counterexample": "原图局部对比不正但残差正，不足以直接认假或判B。",
+      "legacy_ids": [
+        "R04",
+        "R14",
+        "R34",
+        "R40"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-MEMBERSHIP": {
+      "id": "SCI-MEMBERSHIP",
+      "version": "1.0.0",
+      "title": "联合解释的成员选择",
+      "kind": "scientific_interpretation",
+      "statement": "成员集合是解释提案，需对应保留观测并说明各自角色；其他观测继续存在。",
+      "applicability": "选定参考目标下的任意合法局部成员集。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "member_ids_bound"
+      ],
+      "program_role": "检查ID和范围、计算所选成员关系，保存未参与项。",
+      "llm_role": "提出/修改有依据的组合、角色和竞争解释。",
+      "allowed_propositions": [
+        "candidate_membership_proposal"
+      ],
+      "forbidden_inferences": [
+        "旧固定候选名单等于全部可能",
+        "不参与就是污染",
+        "处理区就是天体"
+      ],
+      "unknown_policy": "未知角色可保留；新提案先注册，不能凭缺证先永久禁止。",
+      "counterexample": "亮点可在一套解释参与、另一套解释作为邻源保留。",
+      "legacy_ids": [
+        "R06",
+        "R20",
+        "R45",
+        "R46",
+        "R50",
+        "R51"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-SOURCE-PARTITION": {
+      "id": "SCI-SOURCE-PARTITION",
+      "version": "1.0.0",
+      "title": "背景源分区是假设",
+      "kind": "scientific_interpretation",
+      "statement": "同一背景源、同一物理像与同一透镜系统是不同层级；成员可有替代源分区。",
+      "applicability": "选定成员的一个或多个源分区方案。",
+      "subject_kinds": [
+        "SourcePartitionHypothesis",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "partition_members_bound"
+      ],
+      "program_role": "检查分区覆盖选中成员、无重复归属并保存版本。",
+      "llm_role": "给出分区理由和待检验项，不强迫所有成员同源。",
+      "allowed_propositions": [
+        "source_partition_proposal"
+      ],
+      "forbidden_inferences": [
+        "处理接触认证同源",
+        "同系统必定同一个背景源"
+      ],
+      "unknown_policy": "无源面映射不认证身份，也不机械否决视觉解释。",
+      "counterexample": "颜色不同的两组可以被提出为不同源的同系统候选。",
+      "legacy_ids": [
+        "R07",
+        "R31",
+        "R32",
+        "R35",
+        "R46",
+        "R49"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY",
+        "TREU"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-IMAGE-GROUPING": {
+      "id": "SCI-IMAGE-GROUPING",
+      "version": "1.0.0",
+      "title": "碎片、局部测量与物理像数",
+      "kind": "scientific_interpretation",
+      "statement": "多个处理片段或局部位置不等于多个物理像；像分组只能作为有依据的待检验假设。",
+      "applicability": "可能碎片、近邻块、一个B内多个局部以及W/T。",
+      "subject_kinds": [
+        "ImageGroupingHypothesis",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "image_group_members_bound"
+      ],
+      "program_role": "识别相同/重叠来源与处理父关系，保留分组候选。",
+      "llm_role": "比较同一弧被切开、不同像和邻源等解释。",
+      "allowed_propositions": [
+        "image_grouping_proposal"
+      ],
+      "forbidden_inferences": [
+        "片段数等于像数",
+        "复制测量增加独立像",
+        "不分组就全否定"
+      ],
+      "unknown_policy": "身份不清就保留不同分组，不输出已确认像数。",
+      "counterexample": "将一个亮区拆三块不能自动得到cusp三像。",
+      "legacy_ids": [
+        "R07",
+        "R16",
+        "R17",
+        "R20",
+        "R22",
+        "R35"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "KOCHANEK",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-GEOMETRY": {
+      "id": "SCI-GEOMETRY",
+      "version": "1.0.0",
+      "title": "位置关系与构型适用性",
+      "kind": "scientific_interpretation",
+      "statement": "几何支持须依赖当前类型与成员解释；等半径、对称或等亮不是所有系统的普遍必要条件。",
+      "applicability": "同一固定光参考中心下的已绑定成员位置。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "member_positions_bound"
+      ],
+      "program_role": "计算距离、半径和方位，标明采样位置与处理范围的区别。",
+      "llm_role": "按当前构型比较联合排列和其他可能解释。",
+      "allowed_propositions": [
+        "positional_compatibility"
+      ],
+      "forbidden_inferences": [
+        "几何已知就是透镜映射已证",
+        "径向不等就全局否决"
+      ],
+      "unknown_policy": "类型或数值边界未定时保留原始描述和待检验条件。",
+      "counterexample": "非对称构型不能仅因不在同一圆上而全部排除。",
+      "legacy_ids": [
+        "R08",
+        "R11",
+        "R25",
+        "R26",
+        "R55"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "TREU",
+        "KOCHANEK"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-ARC": {
+      "id": "SCI-ARC",
+      "version": "1.0.0",
+      "title": "弧状或单一延展结构",
+      "kind": "scientific_interpretation",
+      "statement": "局部延展、弯曲和相对中心方向可支持弧状解释，须与测法局限和竞争解释一起使用。",
+      "applicability": "有相应可测形态的单弧或延展候选；辅助类型可并行。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "shape_measurement_applicable"
+      ],
+      "program_role": "提供既有方向/观测宽度/曲率描述及PSF和控制定义。",
+      "llm_role": "判断这些量支持的形态与解释范围，比较普通结构和残差。",
+      "allowed_propositions": [
+        "arc_morphology_compatibility"
+      ],
+      "forbidden_inferences": [
+        "切向宽大就确证弧",
+        "单弧必不够A",
+        "长弧条件单独给A"
+      ],
+      "unknown_policy": "形态不可测不等于没有弧；不以补视觉训练为前置。",
+      "counterexample": "一条清楚弧不必因为反像未见而自动否决高视觉确信。",
+      "legacy_ids": [
+        "R13",
+        "R15",
+        "R23",
+        "R27",
+        "R38"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "EUCLID",
+        "TREU"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-RING": {
+      "id": "SCI-RING",
+      "version": "1.0.0",
+      "title": "环向局部与闭合命题",
+      "kind": "scientific_interpretation",
+      "statement": "处理占据、请求路径和物理发光/透镜闭合是不同命题，必须逐范围说明。",
+      "applicability": "疑似环向、部分环或处理大圈结构。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "azimuthal_coverage_bound"
+      ],
+      "program_role": "保留实际方位采样、低谷/未测段、路径测量范围。",
+      "llm_role": "比较局部环向、多片段、普通环和多源解释。",
+      "allowed_propositions": [
+        "azimuthal_structure_compatibility"
+      ],
+      "forbidden_inferences": [
+        "处理连通就物理闭环",
+        "闭合请求画出真实环",
+        "未测段被填补"
+      ],
+      "unknown_policy": "缺段/断口未可靠复现保持未知，不用圈状mask认证。",
+      "counterexample": "路径各孔径为正也不能证明未采样间隙连续。",
+      "legacy_ids": [
+        "R12",
+        "R20",
+        "R27"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "KOCHANEK",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-FOLD-CUSP": {
+      "id": "SCI-FOLD-CUSP",
+      "version": "1.0.0",
+      "title": "近邻多块与fold/cusp相容候选",
+      "kind": "scientific_interpretation",
+      "statement": "近邻两块/三块只是需要比较的观测布局，fold/cusp身份涉及映射，不能由岛数认证。",
+      "applicability": "同侧近邻和可能碎片的候选。",
+      "subject_kinds": [
+        "LensSystemHypothesis",
+        "ImageGroupingHypothesis"
+      ],
+      "required_premises": [
+        "local_group_geometry_bound"
+      ],
+      "program_role": "提供位置、形态与重复来源，不生成已确认像数。",
+      "llm_role": "比较近邻像相容解释、分割碎片和普通邻源。",
+      "allowed_propositions": [
+        "fold_cusp_candidate_compatibility"
+      ],
+      "forbidden_inferences": [
+        "两岛即fold",
+        "三岛即cusp",
+        "同源/奇偶性未经测量当真"
+      ],
+      "unknown_policy": "保留相容候选和未确定拓扑，不把物理未证实全局否决。",
+      "counterexample": "同一弧被分割为三岛仍可能只对应一个观测弧。",
+      "legacy_ids": [
+        "R16",
+        "R17",
+        "R24",
+        "R35"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "KOCHANEK"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-COMPACT": {
+      "id": "SCI-COMPACT",
+      "version": "1.0.0",
+      "title": "紧致与分布式多像候选",
+      "kind": "scientific_interpretation",
+      "statement": "紧致成员须联合检查位置、PSF相关形态和源假设，不能把全部亮点强迫编成一套。",
+      "applicability": "有紧致点或分布式成员的候选。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "compact_member_measurements_bound"
+      ],
+      "program_role": "提供各成员已有位置、观测形状及PSF信息。",
+      "llm_role": "比较多像、恒星/邻源/碎片等有依据的解释。",
+      "allowed_propositions": [
+        "compact_configuration_compatibility"
+      ],
+      "forbidden_inferences": [
+        "所有紧致点都是像",
+        "不同亮度自动不同源",
+        "最佳一个点认证全组"
+      ],
+      "unknown_policy": "无可靠颜色/形态时标明限制，不用成员数代替证据。",
+      "counterexample": "一个位置合适的邻源不能仅凭出现就升级候选。",
+      "legacy_ids": [
+        "R19",
+        "R20",
+        "R25",
+        "R26",
+        "R36"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "TREU"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-MIXED": {
+      "id": "SCI-MIXED",
+      "version": "1.0.0",
+      "title": "混合形态联合解释",
+      "kind": "scientific_interpretation",
+      "statement": "不同形态可以参与同一系统假设，但必须解释联合排列与各成员角色。",
+      "applicability": "径向/切向/紧致/延展等混合候选。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "mixed_member_measurements_bound"
+      ],
+      "program_role": "计算所选成员已有关系并保留形态定义局限。",
+      "llm_role": "比较具体角色组合，不凭形态类别齐全自动成立。",
+      "allowed_propositions": [
+        "mixed_configuration_compatibility"
+      ],
+      "forbidden_inferences": [
+        "径向和切向各一个就确证系统",
+        "不同形态强制互斥"
+      ],
+      "unknown_policy": "角色未定保留替代解释；不为了归类改观测。",
+      "counterexample": "一段前景延展和一个亮点不能因类别不同就自动相互佐证。",
+      "legacy_ids": [
+        "R18",
+        "R21",
+        "R26",
+        "R27",
+        "R36"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "TREU"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-COLOUR-READY": {
+      "id": "SCI-COLOUR-READY",
+      "version": "1.0.0",
+      "title": "源相关颜色的适用前提",
+      "kind": "scientific_interpretation",
+      "statement": "有多波段数值不等于已获得可用于源比较的可靠颜色；配准、PSF、孔径、误差与污染先检查。",
+      "applicability": "任何试图用于身份/构型佐证的颜色。",
+      "subject_kinds": [
+        "LocalMeasurement",
+        "SourcePartitionHypothesis"
+      ],
+      "required_premises": [
+        "photometry_definition_bound"
+      ],
+      "program_role": "提供既有波段、配准/PSF/孔径合同、对比符号和适用标志。",
+      "llm_role": "识别源相关/前景混合/弱测量/不可用的含义。",
+      "allowed_propositions": [
+        "source_colour_applicability"
+      ],
+      "forbidden_inferences": [
+        "混合局部颜色冒充孤立源",
+        "少量波段/弱值自动获强佐证"
+      ],
+      "unknown_policy": "不适用或未验证保持未知；不把缓存数值当新源测光。",
+      "counterexample": "前景主导孔径颜色相同，不能支持两块背景源同色。",
+      "legacy_ids": [
+        "R28",
+        "R30",
+        "R33",
+        "R37",
+        "R56"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-COLOUR-SOURCE": {
+      "id": "SCI-COLOUR-SOURCE",
+      "version": "1.0.0",
+      "title": "同源分区的颜色相容与冲突",
+      "kind": "scientific_interpretation",
+      "statement": "只有适用的可靠颜色才能支持或反对当前同源分区；不同源、未测成员及物理效应须限定范围。",
+      "applicability": "已经声明源分区且有适用源相关颜色的成员。",
+      "subject_kinds": [
+        "SourcePartitionHypothesis"
+      ],
+      "required_premises": [
+        "source_colour_applicable",
+        "same_source_partition_declared"
+      ],
+      "program_role": "计算可用成员对关系及实际覆盖，保留质量和相关性。",
+      "llm_role": "比较相容/张力/冲突；尘埃、时变等解释须有适用依据，不能凭猜想抵消冲突。",
+      "allowed_propositions": [
+        "colour_compatibility_for_partition"
+      ],
+      "forbidden_inferences": [
+        "颜色一致证明透镜",
+        "一个局部冲突封顶全对象",
+        "缺测即一致"
+      ],
+      "unknown_policy": "缺测/弱或混合颜色保持未知；已测冲突保留；不把部分覆盖当全组。",
+      "counterexample": "一对颜色冲突不能否定另一个不同源的候选组合。",
+      "legacy_ids": [
+        "R29",
+        "R31",
+        "R32",
+        "R36"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "KOCHANEK",
+        "TREU"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-MULTI-SOURCE": {
+      "id": "SCI-MULTI-SOURCE",
+      "version": "1.0.0",
+      "title": "不同背景源的共同系统候选",
+      "kind": "scientific_interpretation",
+      "statement": "不同背景源可被同一透镜解释；源分区改变必须有新理由并保存原比较。",
+      "applicability": "有多个源分区的共同参考目标候选。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "multiple_source_partitions_bound"
+      ],
+      "program_role": "检查分区/成员/版本，提供每组与共同参考目标的已知关系。",
+      "llm_role": "比较不同源方案是否有整体解释，不为回避反证随意拆组。",
+      "allowed_propositions": [
+        "multi_source_system_compatibility"
+      ],
+      "forbidden_inferences": [
+        "全系统必须同色",
+        "改分区后原反证消失",
+        "多源方案已物理确认"
+      ],
+      "unknown_policy": "无映射保留物理未确认，按现有视觉依据继续调查。",
+      "counterexample": "把冲突成员改成另一源只是新假设，不能直接宣布旧假设获证。",
+      "legacy_ids": [
+        "R11",
+        "R21",
+        "R26",
+        "R31",
+        "R32",
+        "R47"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "TREU",
+        "EUCLID"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-FOREGROUND": {
+      "id": "SCI-FOREGROUND",
+      "version": "1.0.0",
+      "title": "同位置模型敏感性",
+      "kind": "scientific_interpretation",
+      "statement": "已捕获前景模型比较只约束所查位置对这些模型的敏感性，不是独立曝光、校准后验或源真值。",
+      "applicability": "同位置同孔径、已有绑定的替代模型。",
+      "subject_kinds": [
+        "LocalMeasurement",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "same_aperture_models_bound"
+      ],
+      "program_role": "保存各模型的正负结果和不可测项、共同来源。",
+      "llm_role": "解释模型依赖及还不能排除的普通结构/系统误差。",
+      "allowed_propositions": [
+        "captured_model_robustness"
+      ],
+      "forbidden_inferences": [
+        "多个模型保正投票认证透镜",
+        "局部保正外推整环",
+        "忽略缺测模型"
+      ],
+      "unknown_policy": "缺部分回复不得说全部模型保正；负值不自动等于非透镜。",
+      "counterexample": "一个孔径在四模型保正并不能认证整个大圈。",
+      "legacy_ids": [
+        "R04",
+        "R14",
+        "R34",
+        "R40"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-ALTERNATIVES": {
+      "id": "SCI-ALTERNATIVES",
+      "version": "1.0.0",
+      "title": "竞争解释须实际比较",
+      "kind": "scientific_interpretation",
+      "statement": "竞争解释应指向它解释的观测与可区分依据；未检验不能写已排除。",
+      "applicability": "与当前结构相关的邻源/投影、普通结构、相互作用、残差或噪声解释。",
+      "subject_kinds": [
+        "AlternativeExplanation",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "alternative_target_bound"
+      ],
+      "program_role": "提供现有可区分事实、能力和已测/未测状态。",
+      "llm_role": "比较具体解释的支持、反对和局限；非相关类型可有理由地不适用。",
+      "allowed_propositions": [
+        "alternative_explanation_comparison"
+      ],
+      "forbidden_inferences": [
+        "列出名字就已排除",
+        "每例必须排除所有干扰",
+        "相互作用与透镜永远互斥"
+      ],
+      "unknown_policy": "缺比较数据则未检验/未决；不因没有过A条件就判非透镜。",
+      "counterexample": "已保存模型下仍有信号，不足以排除普通星系环。",
+      "legacy_ids": [
+        "R14",
+        "R41",
+        "R42",
+        "R49",
+        "R50"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "SUGOHI",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-SCOPE": {
+      "id": "SCI-SCOPE",
+      "version": "1.0.0",
+      "title": "证据只作用于对应解释",
+      "kind": "process_constraint",
+      "statement": "支持和反证必须绑定具体命题、成员、源分区与测量范围，不能拼接不同组合最好值。",
+      "applicability": "任何证据应用与综合判断。",
+      "subject_kinds": [
+        "LensSystemHypothesis",
+        "SourcePartitionHypothesis",
+        "AlternativeExplanation"
+      ],
+      "required_premises": [
+        "evidence_subject_and_scope_bound"
+      ],
+      "program_role": "校验目标和引用范围，保留不同解释的证据归属。",
+      "llm_role": "说明一条证据影响谁，不把无关外围未知变全场否决。",
+      "allowed_propositions": [
+        "evidence_scope_validity"
+      ],
+      "forbidden_inferences": [
+        "跨组合借证",
+        "一对冲突否定所有系统",
+        "只选最好值"
+      ],
+      "unknown_policy": "未覆盖成员明确未评估；不外推范围。",
+      "counterexample": "另一套组合的最好颜色不能给当前组合升级。",
+      "legacy_ids": [
+        "R22",
+        "R27",
+        "R32",
+        "R36",
+        "R46",
+        "R49"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-CORRELATION": {
+      "id": "SCI-CORRELATION",
+      "version": "1.0.0",
+      "title": "相关来源与证据去重",
+      "kind": "process_constraint",
+      "statement": "同曝光、重叠像素及同数据导出的模型/原图/残差和重复引用不能作为新增独立科学票。",
+      "applicability": "同一来源组的所有测量和解释。",
+      "subject_kinds": [
+        "LocalMeasurement",
+        "RelationFact",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "provenance_groups_bound"
+      ],
+      "program_role": "记录共享曝光与重复/重叠范围，不累加虚构独立SNR。",
+      "llm_role": "按实际内容使用共享证据而非按引用次数加权。",
+      "allowed_propositions": [
+        "evidence_dependence_description"
+      ],
+      "forbidden_inferences": [
+        "复制测量增加票数",
+        "多模型等于多曝光",
+        "LLM多次答案等于新观测"
+      ],
+      "unknown_policy": "相关性未校准就保留限制，不伪造有效独立样本数。",
+      "counterexample": "一条路径被三套解释引用仍只有一份测量。",
+      "legacy_ids": [
+        "R07",
+        "R22",
+        "R34",
+        "R36",
+        "R46",
+        "R49"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-QUERY": {
+      "id": "SCI-QUERY",
+      "version": "1.0.0",
+      "title": "具体疑问驱动只读查询",
+      "kind": "process_constraint",
+      "statement": "查询必须针对当前可区分的命题，由已有工具在冻结上下文和预算中回答；相同上下文参数复用缓存。",
+      "applicability": "当前能力清单和合法查询域内。",
+      "subject_kinds": [
+        "LensSystemHypothesis",
+        "AlternativeExplanation",
+        "RuleApplication"
+      ],
+      "required_premises": [
+        "query_target_and_context_bound"
+      ],
+      "program_role": "核验问题/参数/范围/预算，执行工具，保留负值/失败/缓存来源。",
+      "llm_role": "选择可能改变解释的具体问题，说明为什么值得查或不查。",
+      "allowed_propositions": [
+        "query_relevance_and_authority"
+      ],
+      "forbidden_inferences": [
+        "遇任何未知都反复测",
+        "重拟合或改mask",
+        "缓存命中当新曝光"
+      ],
+      "unknown_policy": "不可回答明确记录，不无限重试到想要结果。",
+      "counterexample": "同一位置同测法换句话问不会增加独立证据。",
+      "legacy_ids": [
+        "R33",
+        "R40",
+        "R48",
+        "R50",
+        "R52",
+        "R54",
+        "R56",
+        "R58"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-UPDATE": {
+      "id": "SCI-UPDATE",
+      "version": "1.0.0",
+      "title": "依赖更新与解释版本",
+      "kind": "process_constraint",
+      "statement": "新回复只更新依赖它的命题；成员或源分区改变形成新版本并保留历史。",
+      "applicability": "收到新事实、修正错误或调整解释时。",
+      "subject_kinds": [
+        "LensSystemHypothesis",
+        "SourcePartitionHypothesis",
+        "AlternativeExplanation"
+      ],
+      "required_premises": [
+        "new_fact_dependency_bound"
+      ],
+      "program_role": "维护引用依赖、前后变化、分支和版本记录。",
+      "llm_role": "说明哪些判断改变、未变，以及为何换组合或回访。",
+      "allowed_propositions": [
+        "interpretation_update_trace"
+      ],
+      "forbidden_inferences": [
+        "改组合悄悄抹反证",
+        "无关回复升级所有解释",
+        "只增反证却因顺序升级同一解释"
+      ],
+      "unknown_policy": "无相关新依据不假造变化；失败回复不自动当反证。",
+      "counterexample": "只查了一个成员的孔径，不能宣布其他成员都通过。",
+      "legacy_ids": [
+        "R32",
+        "R35",
+        "R40",
+        "R43",
+        "R46",
+        "R51",
+        "R52"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-SYNTHESIS": {
+      "id": "SCI-SYNTHESIS",
+      "version": "1.0.0",
+      "title": "整体解释的综合比较",
+      "kind": "scientific_interpretation",
+      "statement": "最终比较须使用同一完整解释的支持、反对和局限，不能取所有候选中的最大等级或平均分。",
+      "applicability": "主问题有答案或明确限制的当前解释集合。",
+      "subject_kinds": [
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "scoped_evidence_inventory_bound"
+      ],
+      "program_role": "提供相关规则应用、未查前沿和停止原因。",
+      "llm_role": "比较有依据的整体解释及竞争者，可以保留并列未决。",
+      "allowed_propositions": [
+        "visual_interpretation_comparison"
+      ],
+      "forbidden_inferences": [
+        "按规则数/未知数/分支顺序直接定级",
+        "无关结构使当前解释升级"
+      ],
+      "unknown_policy": "不足以唯一选择就保留竞争与原因；预算上限不是B/C规则。",
+      "counterexample": "给同一解释只增加可信反证且其他依据不变，不能反而更确信。",
+      "legacy_ids": [
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R27",
+        "R36",
+        "R38",
+        "R39",
+        "R42",
+        "R43",
+        "R47"
+      ],
+      "source_ids": [
+        "LEGACY",
+        "EUCLID",
+        "PROJECT"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-PHYSICAL-LIMIT": {
+      "id": "SCI-PHYSICAL-LIMIT",
+      "version": "1.0.0",
+      "title": "视觉确信与物理确认分离",
+      "kind": "scientific_interpretation",
+      "statement": "目标是复现专家视觉确信；缺少红移/质量模型或源面映射不自动否决形态清楚的视觉候选。",
+      "applicability": "所有视觉解释与结果说明。",
+      "subject_kinds": [
+        "LensSystemHypothesis",
+        "Assessment"
+      ],
+      "required_premises": [
+        "visual_and_physical_states_separated"
+      ],
+      "program_role": "分开记录视觉解释、进一步确认和未执行的物理检验。",
+      "llm_role": "按成像证据比较，不把可疑候选写成物理确证。",
+      "allowed_propositions": [
+        "visual_physical_boundary"
+      ],
+      "forbidden_inferences": [
+        "没有质量拟合就不准A",
+        "视觉A就是物理确证",
+        "物理未知全局封顶"
+      ],
+      "unknown_policy": "物理未检验保持未检验；不把它伪装成测量失败。",
+      "counterexample": "一个形态清楚的系统不因缺少谱学资料而自动变成数据不足。",
+      "legacy_ids": [
+        "R02",
+        "R39",
+        "R47",
+        "R49"
+      ],
+      "source_ids": [
+        "EUCLID",
+        "TREU",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-GRADING": {
+      "id": "SCI-GRADING",
+      "version": "1.0.0",
+      "title": "等级语义与待校准映射",
+      "kind": "grading_policy",
+      "statement": "ABC应复现目标专家视觉等级，量化边界与综合政策需开发校准后冻结，形成唯一对象级结果。",
+      "applicability": "完成解释比较且存在有效评级profile后。",
+      "subject_kinds": [
+        "Assessment",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "grading_policy_calibrated"
+      ],
+      "program_role": "执行可计算前提与发布合同；参考标签只用于离线评估。",
+      "llm_role": "依据冻结要求提交结构化类别、关键支持/反对与局限。",
+      "allowed_propositions": [
+        "visual_grade_eligibility"
+      ],
+      "forbidden_inferences": [
+        "LLM确信度直接乘成专家分",
+        "未校准发新ABC",
+        "C等于非透镜",
+        "程序和LLM两票仲裁"
+      ],
+      "unknown_policy": "当前无校准profile只输出诊断状态，不改旧ABC。",
+      "counterexample": "颜色缺测或预算用完不自动判B/C。",
+      "legacy_ids": [
+        "R39",
+        "R43",
+        "R44",
+        "R47",
+        "R49",
+        "R53",
+        "R56"
+      ],
+      "source_ids": [
+        "EUCLID",
+        "LEGACY",
+        "PROJECT"
+      ],
+      "numeric_policy": "calibrated_profile_required",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-PUBLICATION": {
+      "id": "SCI-PUBLICATION",
+      "version": "1.0.0",
+      "title": "发布审计与语义验证分开",
+      "kind": "process_constraint",
+      "statement": "数值/引用/版本/范围等合同通过是发布必要检查，但不等于解释科学正确。",
+      "applicability": "最终记录、有限修复和历史重放。",
+      "subject_kinds": [
+        "Assessment",
+        "RuleApplication"
+      ],
+      "required_premises": [
+        "publication_context_bound"
+      ],
+      "program_role": "核查结构、来源、预算和保存决策；阻断不可修复的审计失败。",
+      "llm_role": "回应明确违规，保留不确定性与失败，不靠措辞补造依据。",
+      "allowed_propositions": [
+        "publication_contract_status"
+      ],
+      "forbidden_inferences": [
+        "格式通过即科学验收",
+        "重调LLM必逐字一致",
+        "工程失败当非透镜"
+      ],
+      "unknown_policy": "保存回复可回放；模型异常/数据不足/科学未决分开。",
+      "counterexample": "引用真实但将局部结果外推全环，仍可能科学错误。",
+      "legacy_ids": [
+        "R09",
+        "R44",
+        "R48",
+        "R51",
+        "R54",
+        "R57",
+        "R58"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-KNOWLEDGE": {
+      "id": "SCI-KNOWLEDGE",
+      "version": "1.0.0",
+      "title": "有来源知识与运行边界",
+      "kind": "process_constraint",
+      "statement": "首版仅用有来源的项目规则/知识库，覆盖缺口留档并离线补充；运行时不得自改规则和经验参数。",
+      "applicability": "LLM解释、新组合和新科学问题。",
+      "subject_kinds": [
+        "ScientificRule",
+        "RuleApplication",
+        "LensSystemHypothesis"
+      ],
+      "required_premises": [
+        "knowledge_version_bound"
+      ],
+      "program_role": "登记科学来源/版本与已授权能力。",
+      "llm_role": "引用已有科学原则解释新组合，记录未覆盖问题。",
+      "allowed_propositions": [
+        "knowledge_applicability_description"
+      ],
+      "forbidden_inferences": [
+        "在线临时造阈值",
+        "自动加外部论文工具",
+        "因为未列旧构型就禁止组合"
+      ],
+      "unknown_policy": "知识缺口明确记录，不要求补齐所有类型才施工。",
+      "counterexample": "允许提出新组合，不等于允许发明新物理定律。",
+      "legacy_ids": [
+        "R48",
+        "R49",
+        "R50",
+        "R54",
+        "R58"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-EVALUATION": {
+      "id": "SCI-EVALUATION",
+      "version": "1.0.0",
+      "title": "校准与验证资料分工",
+      "kind": "process_constraint",
+      "statement": "ABC标签和用户反馈用于有分工的开发/校准/验证；不能按编号设例外或宣称已见样本是盲测。",
+      "applicability": "后续校准、规则修改与系统评估。",
+      "subject_kinds": [
+        "Assessment",
+        "ScientificRule"
+      ],
+      "required_premises": [
+        "evaluation_role_bound"
+      ],
+      "program_role": "按对象/重复曝光组记录划分及整体/各等级/未决/新增错误。",
+      "llm_role": "给出可核对解释，反馈只按明确开发用途使用。",
+      "allowed_propositions": [
+        "evaluation_provenance_status"
+      ],
+      "forbidden_inferences": [
+        "困难例决定全部规则",
+        "只报总体吻合",
+        "ABC池估计非透镜总体假阳性率"
+      ],
+      "unknown_policy": "无独立数据就明确开发内结论，不编造外推成绩。",
+      "counterexample": "被反复看过的样本不能换名成为独立验证。",
+      "legacy_ids": [
+        "R43",
+        "R44",
+        "R53",
+        "R54",
+        "R56"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY",
+        "EUCLID"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    },
+    "SCI-HUMAN-OVERRIDE": {
+      "id": "SCI-HUMAN-OVERRIDE",
+      "version": "1.0.0",
+      "title": "全自动与可选人工输入",
+      "kind": "process_constraint",
+      "statement": "正常分析全自动；现有手动选前景与保护区是可选输入修正，需绑定新版本和重跑来源。",
+      "applicability": "普通队列与主动人工修正入口。",
+      "subject_kinds": [
+        "ForegroundReference",
+        "Assessment"
+      ],
+      "required_premises": [
+        "input_mode_bound"
+      ],
+      "program_role": "保存override及对应运行版本，不把人工辅助收益算成纯自动收益。",
+      "llm_role": "正常推理不要求人逐节点拍板，不把人工圈区当物理身份真值。",
+      "allowed_propositions": [
+        "input_mode_provenance"
+      ],
+      "forbidden_inferences": [
+        "必须人盯着每一步",
+        "人工保护等于透镜像标签",
+        "把人工重跑混成原自动结果"
+      ],
+      "unknown_policy": "用户未参与不阻断正常自动运行；输入不可靠按局限处理。",
+      "counterexample": "保护一个区域不是宣布其中全部属于一个背景源。",
+      "legacy_ids": [
+        "R01",
+        "R02",
+        "R53",
+        "R55",
+        "R57"
+      ],
+      "source_ids": [
+        "PROJECT",
+        "LEGACY"
+      ],
+      "numeric_policy": "descriptive_or_logical_no_new_empirical_cut",
+      "permits_direct_ABC": false,
+      "permits_physical_confirmation": false
+    }
+  },
+  "ontology": {
+    "version": "minimal_lens_ontology_v1",
+    "terms": {
+      "ForegroundReference": {
+        "id": "ForegroundReference",
+        "definition": "固定前景光模型、光参考中心、PSF与坐标域；不是已确认质量中心。",
+        "epistemic_kind": "observed_record"
+      },
+      "ObservationRegion": {
+        "id": "ObservationRegion",
+        "definition": "完整保留的B/W/T处理范围和来源；不是物理天体或一张像。",
+        "epistemic_kind": "observed_record"
+      },
+      "LocalMeasurement": {
+        "id": "LocalMeasurement",
+        "definition": "固定位置与测法下的数值、定义、单位、质量和共同曝光。",
+        "epistemic_kind": "observed_record"
+      },
+      "RelationFact": {
+        "id": "RelationFact",
+        "definition": "程序从已绑定测量计算的关系；不包含自动物理同源结论。",
+        "epistemic_kind": "computed_record"
+      },
+      "ImageGroupingHypothesis": {
+        "id": "ImageGroupingHypothesis",
+        "definition": "哪些局部可能属于同一物理像的可替代分组，物理像数仍未确认。",
+        "epistemic_kind": "hypothesis"
+      },
+      "SourcePartitionHypothesis": {
+        "id": "SourcePartitionHypothesis",
+        "definition": "哪些成员可能来自一个或多个背景源的待比较分区。",
+        "epistemic_kind": "hypothesis"
+      },
+      "LensSystemHypothesis": {
+        "id": "LensSystemHypothesis",
+        "definition": "相对固定参考目标的成员组合、源分区和系统解释。",
+        "epistemic_kind": "hypothesis"
+      },
+      "AlternativeExplanation": {
+        "id": "AlternativeExplanation",
+        "definition": "针对具体观测的相关竞争解释，不必与透镜严格互斥。",
+        "epistemic_kind": "hypothesis"
+      },
+      "EvidenceItem": {
+        "id": "EvidenceItem",
+        "definition": "某规则/测量对特定命题和成员范围的支持、反对、未知或不适用。",
+        "epistemic_kind": "interpretation"
+      },
+      "ScientificRule": {
+        "id": "ScientificRule",
+        "definition": "有版本及来源的科学命题、适用性、角色和推理边界。",
+        "epistemic_kind": "definition"
+      },
+      "RuleApplication": {
+        "id": "RuleApplication",
+        "definition": "某规则在指定解释及成员范围上的前提/条件/解释作用记录。",
+        "epistemic_kind": "interpretation"
+      },
+      "CoverageLimitation": {
+        "id": "CoverageLimitation",
+        "definition": "发现覆盖、未定位、有效域或测量能力局限；不是不存在判定。",
+        "epistemic_kind": "observed_record"
+      },
+      "QueryRecord": {
+        "id": "QueryRecord",
+        "definition": "针对具体命题的请求、真实回复、缓存/失败与版本绑定。",
+        "epistemic_kind": "process_record"
+      },
+      "ParameterProfile": {
+        "id": "ParameterProfile",
+        "definition": "有版本、来源和校准状态的参数集合；本版无激活经验值。",
+        "epistemic_kind": "definition"
+      },
+      "Assessment": {
+        "id": "Assessment",
+        "definition": "对象级视觉解释与评级状态，进一步物理确认另记。",
+        "epistemic_kind": "interpretation"
+      }
+    },
+    "relations": {
+      "measured_within": {
+        "id": "measured_within",
+        "source_kinds": [
+          "LocalMeasurement"
+        ],
+        "target_kinds": [
+          "ObservationRegion"
+        ],
+        "assertion_kind": "observed_relation",
+        "meaning": "测量属于处理范围，不是物理身份。"
+      },
+      "has_operand": {
+        "id": "has_operand",
+        "source_kinds": [
+          "RelationFact"
+        ],
+        "target_kinds": [
+          "LocalMeasurement"
+        ],
+        "assertion_kind": "observed_relation",
+        "meaning": "计算关系使用该已绑定局部测量。"
+      },
+      "processing_contact": {
+        "id": "processing_contact",
+        "source_kinds": [
+          "ObservationRegion",
+          "LocalMeasurement"
+        ],
+        "target_kinds": [
+          "ObservationRegion",
+          "LocalMeasurement"
+        ],
+        "assertion_kind": "observed_relation",
+        "meaning": "仅记录处理接触，不导出同源。"
+      },
+      "proposed_member_of": {
+        "id": "proposed_member_of",
+        "source_kinds": [
+          "LocalMeasurement"
+        ],
+        "target_kinds": [
+          "LensSystemHypothesis"
+        ],
+        "assertion_kind": "hypothesis",
+        "meaning": "候选成员关系，可在其他解释不同。"
+      },
+      "proposed_image_member": {
+        "id": "proposed_image_member",
+        "source_kinds": [
+          "LocalMeasurement"
+        ],
+        "target_kinds": [
+          "ImageGroupingHypothesis"
+        ],
+        "assertion_kind": "hypothesis",
+        "meaning": "可能同一像的局部分组，未确证。"
+      },
+      "image_grouping_for": {
+        "id": "image_grouping_for",
+        "source_kinds": [
+          "ImageGroupingHypothesis"
+        ],
+        "target_kinds": [
+          "LensSystemHypothesis"
+        ],
+        "assertion_kind": "hypothesis",
+        "meaning": "某系统解释的像分组方案。"
+      },
+      "proposed_same_source": {
+        "id": "proposed_same_source",
+        "source_kinds": [
+          "LocalMeasurement"
+        ],
+        "target_kinds": [
+          "SourcePartitionHypothesis"
+        ],
+        "assertion_kind": "hypothesis",
+        "meaning": "候选同源归属，不是观测真值。"
+      },
+      "partition_for": {
+        "id": "partition_for",
+        "source_kinds": [
+          "SourcePartitionHypothesis"
+        ],
+        "target_kinds": [
+          "LensSystemHypothesis"
+        ],
+        "assertion_kind": "hypothesis",
+        "meaning": "源分区服务于当前系统解释。"
+      },
+      "foreground_reference": {
+        "id": "foreground_reference",
+        "source_kinds": [
+          "LensSystemHypothesis"
+        ],
+        "target_kinds": [
+          "ForegroundReference"
+        ],
+        "assertion_kind": "hypothesis",
+        "meaning": "解释使用固定光参考目标，不认证质量模型。"
+      },
+      "competes_with": {
+        "id": "competes_with",
+        "source_kinds": [
+          "AlternativeExplanation"
+        ],
+        "target_kinds": [
+          "LensSystemHypothesis"
+        ],
+        "assertion_kind": "hypothesis",
+        "meaning": "相关解释进行比较，不自动科学排除。"
+      },
+      "instantiates": {
+        "id": "instantiates",
+        "source_kinds": [
+          "ScientificRule"
+        ],
+        "target_kinds": [
+          "RuleApplication"
+        ],
+        "assertion_kind": "definition",
+        "meaning": "应用必须绑定正式规则版本。"
+      },
+      "applies_to": {
+        "id": "applies_to",
+        "source_kinds": [
+          "RuleApplication"
+        ],
+        "target_kinds": [
+          "LensSystemHypothesis",
+          "SourcePartitionHypothesis",
+          "ImageGroupingHypothesis",
+          "AlternativeExplanation",
+          "LocalMeasurement",
+          "RelationFact",
+          "CoverageLimitation",
+          "Assessment",
+          "RuleApplication",
+          "ScientificRule",
+          "ForegroundReference"
+        ],
+        "assertion_kind": "interpretation",
+        "meaning": "当前规则应用的具体对象。"
+      },
+      "has_premise": {
+        "id": "has_premise",
+        "source_kinds": [
+          "RuleApplication"
+        ],
+        "target_kinds": [
+          "LocalMeasurement",
+          "RelationFact",
+          "QueryRecord",
+          "CoverageLimitation"
+        ],
+        "assertion_kind": "provenance",
+        "meaning": "规则前提的实际来源。"
+      },
+      "supports": {
+        "id": "supports",
+        "source_kinds": [
+          "EvidenceItem"
+        ],
+        "target_kinds": [
+          "RuleApplication",
+          "LensSystemHypothesis",
+          "SourcePartitionHypothesis",
+          "AlternativeExplanation"
+        ],
+        "assertion_kind": "interpretation",
+        "meaning": "只支持明确命题与范围。"
+      },
+      "opposes": {
+        "id": "opposes",
+        "source_kinds": [
+          "EvidenceItem"
+        ],
+        "target_kinds": [
+          "RuleApplication",
+          "LensSystemHypothesis",
+          "SourcePartitionHypothesis",
+          "AlternativeExplanation"
+        ],
+        "assertion_kind": "interpretation",
+        "meaning": "只反对明确命题与范围。"
+      },
+      "unknown_for": {
+        "id": "unknown_for",
+        "source_kinds": [
+          "EvidenceItem"
+        ],
+        "target_kinds": [
+          "RuleApplication",
+          "LensSystemHypothesis",
+          "SourcePartitionHypothesis",
+          "AlternativeExplanation"
+        ],
+        "assertion_kind": "interpretation",
+        "meaning": "缺测、未校准或未确认原因分开。"
+      },
+      "derived_from": {
+        "id": "derived_from",
+        "source_kinds": [
+          "EvidenceItem",
+          "RelationFact",
+          "QueryRecord"
+        ],
+        "target_kinds": [
+          "LocalMeasurement",
+          "RelationFact",
+          "QueryRecord"
+        ],
+        "assertion_kind": "provenance",
+        "meaning": "保持来源及相关性，不按引用次数加票。"
+      },
+      "limits": {
+        "id": "limits",
+        "source_kinds": [
+          "CoverageLimitation"
+        ],
+        "target_kinds": [
+          "ObservationRegion",
+          "LocalMeasurement",
+          "LensSystemHypothesis"
+        ],
+        "assertion_kind": "interpretation",
+        "meaning": "限制只按其实际范围传递。"
+      },
+      "queries": {
+        "id": "queries",
+        "source_kinds": [
+          "QueryRecord"
+        ],
+        "target_kinds": [
+          "RuleApplication",
+          "LensSystemHypothesis",
+          "AlternativeExplanation"
+        ],
+        "assertion_kind": "process",
+        "meaning": "记录所查命题，不证明请求路径存在。"
+      },
+      "uses_parameter": {
+        "id": "uses_parameter",
+        "source_kinds": [
+          "RuleApplication"
+        ],
+        "target_kinds": [
+          "ParameterProfile"
+        ],
+        "assertion_kind": "definition",
+        "meaning": "标记有效参数版本及校准状态。"
+      },
+      "assesses": {
+        "id": "assesses",
+        "source_kinds": [
+          "Assessment"
+        ],
+        "target_kinds": [
+          "LensSystemHypothesis",
+          "AlternativeExplanation"
+        ],
+        "assertion_kind": "interpretation",
+        "meaning": "统一视觉判断，不是额外独立票。"
+      }
+    },
+    "physical_identity_is_not_observed_from_processing": true,
+    "unknown_categories": [
+      "measurement_unavailable",
+      "condition_uncalibrated",
+      "physical_confirmation_not_tested"
+    ]
+  },
+  "legacy_map": {
+    "R01": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-HUMAN-OVERRIDE"
+      ]
+    },
+    "R02": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-PHYSICAL-LIMIT",
+        "SCI-HUMAN-OVERRIDE"
+      ]
+    },
+    "R03": {
+      "disposition": "frozen_visual_asset_not_backend_action",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-QUERY"
+      ]
+    },
+    "R04": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-RAW-RESIDUAL",
+        "SCI-FOREGROUND"
+      ]
+    },
+    "R05": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COVERAGE"
+      ]
+    },
+    "R06": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COVERAGE",
+        "SCI-MEMBERSHIP"
+      ]
+    },
+    "R07": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-SOURCE-PARTITION",
+        "SCI-IMAGE-GROUPING",
+        "SCI-CORRELATION"
+      ]
+    },
+    "R08": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DEFINITIONS",
+        "SCI-GEOMETRY"
+      ]
+    },
+    "R09": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-PUBLICATION"
+      ]
+    },
+    "R10": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DEFINITIONS",
+        "SCI-SIGNAL"
+      ]
+    },
+    "R11": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-GEOMETRY",
+        "SCI-MULTI-SOURCE"
+      ]
+    },
+    "R12": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-RING"
+      ]
+    },
+    "R13": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-ARC"
+      ]
+    },
+    "R14": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-RAW-RESIDUAL",
+        "SCI-FOREGROUND",
+        "SCI-ALTERNATIVES"
+      ]
+    },
+    "R15": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-ARC"
+      ]
+    },
+    "R16": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-IMAGE-GROUPING",
+        "SCI-FOLD-CUSP"
+      ]
+    },
+    "R17": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-IMAGE-GROUPING",
+        "SCI-FOLD-CUSP"
+      ]
+    },
+    "R18": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-MIXED"
+      ]
+    },
+    "R19": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COMPACT"
+      ]
+    },
+    "R20": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-MEMBERSHIP",
+        "SCI-IMAGE-GROUPING",
+        "SCI-RING",
+        "SCI-COMPACT"
+      ]
+    },
+    "R21": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-MIXED",
+        "SCI-MULTI-SOURCE",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R22": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-IMAGE-GROUPING",
+        "SCI-SCOPE",
+        "SCI-CORRELATION",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R23": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-ARC",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R24": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-FOLD-CUSP",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R25": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-GEOMETRY",
+        "SCI-COMPACT"
+      ]
+    },
+    "R26": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-GEOMETRY",
+        "SCI-COMPACT",
+        "SCI-MIXED",
+        "SCI-MULTI-SOURCE"
+      ]
+    },
+    "R27": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-ARC",
+        "SCI-RING",
+        "SCI-MIXED",
+        "SCI-SCOPE",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R28": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COLOUR-READY"
+      ]
+    },
+    "R29": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COLOUR-SOURCE"
+      ]
+    },
+    "R30": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COLOUR-READY"
+      ]
+    },
+    "R31": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-SOURCE-PARTITION",
+        "SCI-COLOUR-SOURCE",
+        "SCI-MULTI-SOURCE"
+      ]
+    },
+    "R32": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-SOURCE-PARTITION",
+        "SCI-COLOUR-SOURCE",
+        "SCI-MULTI-SOURCE",
+        "SCI-SCOPE",
+        "SCI-UPDATE"
+      ]
+    },
+    "R33": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COLOUR-READY",
+        "SCI-QUERY"
+      ]
+    },
+    "R34": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-SIGNAL",
+        "SCI-RAW-RESIDUAL",
+        "SCI-FOREGROUND",
+        "SCI-CORRELATION"
+      ]
+    },
+    "R35": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-SOURCE-PARTITION",
+        "SCI-IMAGE-GROUPING",
+        "SCI-FOLD-CUSP",
+        "SCI-UPDATE"
+      ]
+    },
+    "R36": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COMPACT",
+        "SCI-MIXED",
+        "SCI-COLOUR-SOURCE",
+        "SCI-SCOPE",
+        "SCI-CORRELATION",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R37": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DEFINITIONS",
+        "SCI-SIGNAL",
+        "SCI-COLOUR-READY"
+      ]
+    },
+    "R38": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-ARC",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R39": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-SYNTHESIS",
+        "SCI-PHYSICAL-LIMIT",
+        "SCI-GRADING"
+      ]
+    },
+    "R40": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-RAW-RESIDUAL",
+        "SCI-FOREGROUND",
+        "SCI-QUERY",
+        "SCI-UPDATE"
+      ]
+    },
+    "R41": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-ALTERNATIVES"
+      ]
+    },
+    "R42": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-ALTERNATIVES",
+        "SCI-SYNTHESIS"
+      ]
+    },
+    "R43": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-UPDATE",
+        "SCI-SYNTHESIS",
+        "SCI-GRADING",
+        "SCI-EVALUATION"
+      ]
+    },
+    "R44": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-GRADING",
+        "SCI-PUBLICATION",
+        "SCI-EVALUATION"
+      ]
+    },
+    "R45": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-COVERAGE",
+        "SCI-MEMBERSHIP"
+      ]
+    },
+    "R46": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-MEMBERSHIP",
+        "SCI-SOURCE-PARTITION",
+        "SCI-SCOPE",
+        "SCI-CORRELATION",
+        "SCI-UPDATE"
+      ]
+    },
+    "R47": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-MULTI-SOURCE",
+        "SCI-SYNTHESIS",
+        "SCI-PHYSICAL-LIMIT",
+        "SCI-GRADING"
+      ]
+    },
+    "R48": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-QUERY",
+        "SCI-PUBLICATION",
+        "SCI-KNOWLEDGE"
+      ]
+    },
+    "R49": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-SOURCE-PARTITION",
+        "SCI-ALTERNATIVES",
+        "SCI-SCOPE",
+        "SCI-CORRELATION",
+        "SCI-PHYSICAL-LIMIT",
+        "SCI-GRADING",
+        "SCI-KNOWLEDGE"
+      ]
+    },
+    "R50": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-MEMBERSHIP",
+        "SCI-ALTERNATIVES",
+        "SCI-QUERY",
+        "SCI-KNOWLEDGE"
+      ]
+    },
+    "R51": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-MEMBERSHIP",
+        "SCI-UPDATE",
+        "SCI-PUBLICATION"
+      ]
+    },
+    "R52": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-QUERY",
+        "SCI-UPDATE"
+      ]
+    },
+    "R53": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-GRADING",
+        "SCI-EVALUATION",
+        "SCI-HUMAN-OVERRIDE"
+      ]
+    },
+    "R54": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-QUERY",
+        "SCI-PUBLICATION",
+        "SCI-KNOWLEDGE",
+        "SCI-EVALUATION"
+      ]
+    },
+    "R55": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-GEOMETRY",
+        "SCI-HUMAN-OVERRIDE"
+      ]
+    },
+    "R56": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-DATA",
+        "SCI-DEFINITIONS",
+        "SCI-COLOUR-READY",
+        "SCI-QUERY",
+        "SCI-GRADING",
+        "SCI-EVALUATION"
+      ]
+    },
+    "R57": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-PUBLICATION",
+        "SCI-HUMAN-OVERRIDE"
+      ]
+    },
+    "R58": {
+      "disposition": "semantic_reconstruction",
+      "rule_ids": [
+        "SCI-QUERY",
+        "SCI-PUBLICATION",
+        "SCI-KNOWLEDGE"
+      ]
+    }
+  },
+  "parameter_policy": {
+    "active_empirical_values": {},
+    "status": "not_activated",
+    "immutable_definitions": [
+      "coordinate_units",
+      "measurement_definitions",
+      "fixed_input_bindings"
+    ],
+    "calibration_scope": "empirical evidence boundaries and ABC mapping later; no values adopted by copying legacy"
+  },
+  "sample_policy": {
+    "foundation_is_sample_independent": true,
+    "graph_bootstrap": "ordinary_cases_later",
+    "difficult_diagnostic_set_role": "later_stress_checks_only",
+    "select_by_grade_or_rule_agreement": false,
+    "ordinary_selection_status": "not_selected_this_step"
+  }
+}

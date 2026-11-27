@@ -1,0 +1,12 @@
+{
+  "schema": "local_relative_boundary_policy_v1",
+  "default_method": "local_relative",
+  "relative_fraction": 0.5,
+  "inner_band_px": 1,
+  "fixed_threshold": 0.9533292055130005,
+  "connectivity": 8,
+  "preserve_original_skeleton": true,
+  "fixed_runs_by_default": false,
+  "reads_human_masks": false,
+  "physical_identity_established": false
+}

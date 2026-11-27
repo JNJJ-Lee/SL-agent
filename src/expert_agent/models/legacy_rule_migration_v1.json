@@ -1,0 +1,937 @@
+{
+  "version": "legacy_migration_20261029_v1",
+  "origin_inventory_sha256": "d664ca782ad28244c4d691b9ccfe8fa5cc61281848395b99ec392066c296686b",
+  "legacy_rules": [
+    {
+      "old_id": "R01",
+      "old_title": "原始图像流程的可用标记【生效，前置】",
+      "old_doc_line": 42,
+      "theme": "图像可用标记",
+      "inherit": "输入质量与缺测来源留档",
+      "adapt_or_validate": "读取冻结事实；本阶段不重跑视觉，也不把全图标记当所有局部都可靠",
+      "target_nodes": "N0/N1",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R02",
+      "old_title": "正式判级再检查一次可用性【生效，直接拒绝判级】",
+      "old_doc_line": 47,
+      "theme": "正式可用性检查",
+      "inherit": "真正关键输入不可用时说明限制",
+      "adapt_or_validate": "区分局部不可测与整体不可判；核对不同入口边界含义",
+      "target_nodes": "N0/N9",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R03",
+      "old_title": "前景失败后的多起点恢复【生效，影响R01，不直接给A/B】",
+      "old_doc_line": 53,
+      "theme": "前景失败恢复",
+      "inherit": "已有恢复方法及历史来源保留",
+      "adapt_or_validate": "属于冻结视觉层，不成为LLM自动重拟合动作",
+      "target_nodes": "边界记录",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R04",
+      "old_title": "前景模型质检与选择分数【生效，间接影响结构/可用性】",
+      "old_doc_line": 59,
+      "theme": "前景质检与选模",
+      "inherit": "质量项、核区警告、模型来源",
+      "adapt_or_validate": "前景通过不证明弱源保形；质量排序不等于透镜评分",
+      "target_nodes": "N0/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R05",
+      "old_title": "发现结构的默认范围与检测政策【生效，间接影响等级】",
+      "old_doc_line": 67,
+      "theme": "结构搜索政策",
+      "inherit": "保存检测域、发现策略和版本",
+      "adapt_or_validate": "不恢复旧搜索范围或调阈值；池外未检出不否定结构",
+      "target_nodes": "N0/N1",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R06",
+      "old_title": "完整候选交接的统一纳入条件【生效】",
+      "old_doc_line": 78,
+      "theme": "候选统一纳入",
+      "inherit": "测量来源和重复范围识别",
+      "adapt_or_validate": "不能用旧SNR/面积纳入门槛再丢掉新W/T；可用性与成员选择分开",
+      "target_nodes": "N1/N2",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R07",
+      "old_title": "弧碎片合并【生效，但不是增加物理像数】",
+      "old_doc_line": 84,
+      "theme": "弧碎片合并",
+      "inherit": "不填空隙、保留来源、避免把碎片数当像数",
+      "adapt_or_validate": "并集/接触只是处理事实；同一源和同一像保持可替代假设",
+      "target_nodes": "N2/N3",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R08",
+      "old_title": "全场几何重新计算【生效】",
+      "old_doc_line": 92,
+      "theme": "几何重算",
+      "inherit": "半径、角度和占据并集的算子及定义",
+      "adapt_or_validate": "按实际成员和坐标计算；角跨度、占据角及处理mask形状不能混用",
+      "target_nodes": "N1/N3",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R09",
+      "old_title": "没有完整交接的旧缓存兼容路径【仅旧输入触发】",
+      "old_doc_line": 97,
+      "theme": "旧缓存兼容",
+      "inherit": "显式schema版本与来源",
+      "adapt_or_validate": "只用于历史重放，不给新输入再建一套候选准入链",
+      "target_nodes": "N0",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R10",
+      "old_title": "信号可信【生效】",
+      "old_doc_line": 105,
+      "theme": "可信局部信号",
+      "inherit": "信噪与测量可靠性是必要描述",
+      "adapt_or_validate": "正值/高SNR不等于源真实或透镜身份；噪声定义与模型误差分开",
+      "target_nodes": "N1/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R11",
+      "old_title": "同中心的统一结构系统【生效】",
+      "old_doc_line": 110,
+      "theme": "共同中心排列",
+      "inherit": "相对前景参考中心的联合位置关系",
+      "adapt_or_validate": "近似同半径是类型条件，不能当所有系统的定律；参数待校准",
+      "target_nodes": "N3/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R12",
+      "old_title": "环和“传统清晰系统”【生效】",
+      "old_doc_line": 115,
+      "theme": "环／传统清晰系统",
+      "inherit": "局部环向观测和构型问题",
+      "adapt_or_validate": "程序连通、请求闭合和物理环分开；拆掉相互嵌套导致的隐含成员数量门槛",
+      "target_nodes": "N3/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R13",
+      "old_title": "真正弯曲的结构【生效】",
+      "old_doc_line": 121,
+      "theme": "弯曲结构",
+      "inherit": "局部方向变化及曲率相关描述",
+      "adapt_or_validate": "处理像素的统计不自动认证弧；旧角度、宽度和局部数条件重验",
+      "target_nodes": "N1/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R14",
+      "old_title": "前景盘/减光残差风险【生效，排除其作为弧支持】",
+      "old_doc_line": 126,
+      "theme": "前景盘／残差风险",
+      "inherit": "把前景结构和扣除偏差作为竞争解释",
+      "adapt_or_validate": "风险代理不能直接认假或关闭不相关假设；核区接近本身不定身份",
+      "target_nodes": "N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R15",
+      "old_title": "切向、径向与稳健弧【生效】",
+      "old_doc_line": 132,
+      "theme": "切向／径向／稳健弧",
+      "inherit": "分别描述相对中心的方向与延展",
+      "adapt_or_validate": "核对局部Hessian轴与相对透镜中心切向的不同；旧阈值仅为候选参数",
+      "target_nodes": "N3/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R16",
+      "old_title": "fold：同一侧的近邻双结构【生效】",
+      "old_doc_line": 142,
+      "theme": "fold候选",
+      "inherit": "同侧近邻像的透镜相容模式",
+      "adapt_or_validate": "两块不等于两个独立像；只称fold相容候选，角/半径范围需类型验证",
+      "target_nodes": "N2/N3/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R17",
+      "old_title": "cusp：同一侧的三结构【生效】",
+      "old_doc_line": 148,
+      "theme": "cusp候选",
+      "inherit": "多块近邻相容结构的模式",
+      "adapt_or_validate": "三块分割岛不确证三像或cusp拓扑；保留碎片解释",
+      "target_nodes": "N2/N3/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R18",
+      "old_title": "径向＋切向【生效】",
+      "old_doc_line": 152,
+      "theme": "径向＋切向",
+      "inherit": "允许不同形态共同参与系统解释",
+      "adapt_or_validate": "成员位置和角色必须联合检查；不凭“各有一种”自动成立",
+      "target_nodes": "N2/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R19",
+      "old_title": "紧致多像【生效】",
+      "old_doc_line": 157,
+      "theme": "紧致多像",
+      "inherit": "紧致成员排列及PSF相关描述",
+      "adapt_or_validate": "邻源/星点/碎片竞争；不能把全场全部紧致结构强迫加入同一系统",
+      "target_nodes": "N2/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R20",
+      "old_title": "PSF碎片物理像分组与十字四像【生效】",
+      "old_doc_line": 163,
+      "theme": "碎片分组／四像",
+      "inherit": "碎片去重、候选四向排列",
+      "adapt_or_validate": "旧physical_group只是自动分组假设；不以处理组数认证像数",
+      "target_nodes": "N2/N3",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R21",
+      "old_title": "什么叫clear_system【生效，A/B/C主要入口】",
+      "old_doc_line": 171,
+      "theme": "clear_system汇总",
+      "inherit": "需要一个可说明的透镜相容整体解释",
+      "adapt_or_validate": "拆分形态事实、系统解释和等级映射，避免单一旧入口支配所有类型",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R22",
+      "old_title": "A级多结构的共同要求【生效】",
+      "old_doc_line": 181,
+      "theme": "多结构A级共同要求",
+      "inherit": "成员证据须来自同一解释，不重复计数",
+      "adapt_or_validate": "独立来源ID不证明独立像；跨度和/并集不同；旧量化需验证",
+      "target_nodes": "N3/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R23",
+      "old_title": "A级长弧锚点【生效】",
+      "old_doc_line": 187,
+      "theme": "长弧锚点",
+      "inherit": "清楚延展弧可构成强形态依据",
+      "adapt_or_validate": "长弧分支及其替代入口统一解释；不先固定120度等旧边界",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R24",
+      "old_title": "A级fold与cusp【生效】",
+      "old_doc_line": 192,
+      "theme": "fold／cusp加强",
+      "inherit": "同一构型内更清楚的形态佐证",
+      "adapt_or_validate": "不把基础分支与A级分支的相近阈值当两份独立证据",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R25",
+      "old_title": "A级对置双像【生效】",
+      "old_doc_line": 196,
+      "theme": "对置双像",
+      "inherit": "允许不同方向的双像解释",
+      "adapt_or_validate": "不是只认fold/cusp；未解释邻源逐假设记录，不能泛化成全图闭合门槛",
+      "target_nodes": "N2/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R26",
+      "old_title": "A级分布式多像【生效】",
+      "old_doc_line": 201,
+      "theme": "分布式多像",
+      "inherit": "分布方向及联合几何问题",
+      "adapt_or_validate": "成员组合应能主动提案；角跨度不替代身份与竞争解释",
+      "target_nodes": "N2/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R27",
+      "old_title": "A级环/多像锚点汇总【生效】",
+      "old_doc_line": 206,
+      "theme": "形态锚点汇总",
+      "inherit": "明确哪种形态在支持哪套解释",
+      "adapt_or_validate": "汇总为证据类别，不能按锚点个数投票或任取最好组合直接给A",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R28",
+      "old_title": "颜色测量的质量前提【生效，测量层】",
+      "old_doc_line": 215,
+      "theme": "颜色测量质量",
+      "inherit": "配准、PSF、孔径、误差和污染合同",
+      "adapt_or_validate": "当前旧局部原图颜色常混入前景；不能只因有数值就当隔离源颜色",
+      "target_nodes": "N1/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R29",
+      "old_title": "两个候选颜色是否一致【生效】",
+      "old_doc_line": 222,
+      "theme": "颜色相容",
+      "inherit": "允许整体亮度倍率变化，考虑误差和适用性",
+      "adapt_or_validate": "颜色一致不唯一支持透镜；具体数值边界与测量定义需重验",
+      "target_nodes": "N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R30",
+      "old_title": "弱颜色层【测量层记录；实际有佐证通路，见下文】",
+      "old_doc_line": 231,
+      "theme": "弱颜色",
+      "inherit": "弱/不确定结果与可靠结果分层",
+      "adapt_or_validate": "不能隐式获得强佐证权限；若改变权限须显式版本化及验证",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R31",
+      "old_title": "哪些颜色对能投票，怎样组成整组【生效】",
+      "old_doc_line": 237,
+      "theme": "颜色对／网络",
+      "inherit": "针对当前源分区和成员比较",
+      "adapt_or_validate": "颜色网络连通不是物理同源证明；部分覆盖不得冒充全组已验证",
+      "target_nodes": "N3/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R32",
+      "old_title": "颜色降级/支持【生效】",
+      "old_doc_line": 254,
+      "theme": "颜色反证／支持",
+      "inherit": "可靠反证作用于涉及的同源解释",
+      "adapt_or_validate": "不把某对冲突传播成全对象封顶；不同源的同系统方案另评估",
+      "target_nodes": "N4/N7/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R33",
+      "old_title": "原生PSF联合拟合的颜色比较【诊断，不直接投票】",
+      "old_doc_line": 262,
+      "theme": "联合PSF颜色诊断",
+      "inherit": "已有诊断及适用性留档",
+      "adapt_or_validate": "不默认接入新点或新案例；未绑定/未校准材料不作正式支持",
+      "target_nodes": "N1/N6（已有能力）",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R34",
+      "old_title": "结构是否在原图看得见【生效，参与佐证】",
+      "old_doc_line": 270,
+      "theme": "原图可见性",
+      "inherit": "同位置原图、前景、残差差异",
+      "adapt_or_validate": "原图局部不突出不否定源；不能把同曝光衍生量当独立验证",
+      "target_nodes": "N1/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R35",
+      "old_title": "两块结构是否可能是一条弧的碎片【生效，参与身份计数】",
+      "old_doc_line": 278,
+      "theme": "碎片与像身份",
+      "inherit": "显式记录多种身份解释",
+      "adapt_or_validate": "近邻距离/角度阈值不认证物理同像；新增成员时重查作用范围",
+      "target_nodes": "N2/N3",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R36",
+      "old_title": "普通A的实测佐证【生效】",
+      "old_doc_line": 283,
+      "theme": "A级实测佐证",
+      "inherit": "形态之外核查支持的具体内容",
+      "adapt_or_validate": "支持、身份、颜色与模型响应须来自同一候选解释；禁止借其他组合最好值",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R37",
+      "old_title": "原图同孔径质量加严开关【默认关闭】",
+      "old_doc_line": 291,
+      "theme": "孔径质量开关",
+      "inherit": "同一孔径控制质量的合同思想",
+      "adapt_or_validate": "不未经验证启用旧加严值；更不能新增全局候选许可层",
+      "target_nodes": "N1/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R38",
+      "old_title": "孤立清晰弧特例【生效，不要求120°长弧】",
+      "old_doc_line": 296,
+      "theme": "孤立清晰弧",
+      "inherit": "允许单一清楚弧产生高视觉确信",
+      "adapt_or_validate": "局部形态、前景和替代解释共同判断；不绑定旧像素/角度组合特例",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R39",
+      "old_title": "普通A级资格与最终高确信【生效】",
+      "old_doc_line": 302,
+      "theme": "A级资格与高确信",
+      "inherit": "区分形态相容与高确信解释",
+      "adapt_or_validate": "重构为作用域明确的综合判断；不继续堆叠相近隐式许可开关",
+      "target_nodes": "N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R40",
+      "old_title": "比较模型的正支持和符号冲突【生效】",
+      "old_doc_line": 310,
+      "theme": "替代前景响应",
+      "inherit": "同孔径有符号敏感性、正负结果保留",
+      "adapt_or_validate": "比较模型不是独立曝光；符号冲突限定本位置/成员，不等于非透镜真值",
+      "target_nodes": "N4/N6/N7",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R41",
+      "old_title": "非透镜竞争解释的真实执行状态【大部分仅记录】",
+      "old_doc_line": 317,
+      "theme": "非透镜竞争",
+      "inherit": "普通邻源、环/盘、旋臂、残差和噪声等解释",
+      "adapt_or_validate": "命名不等于比较或排除；缺测保持未检验，选针对性可测区别",
+      "target_nodes": "N4/N5/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R42",
+      "old_title": "只有很多短碎片的弱多像【生效】",
+      "old_doc_line": 325,
+      "theme": "弱碎片多像",
+      "inherit": "碎片身份和证据不足需说明",
+      "adapt_or_validate": "不能单凭碎片多自动升级/降级；和可信反证的处理不依赖偶然分支顺序",
+      "target_nodes": "N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R43",
+      "old_title": "最终内部等级：按顺序，命中第一条就停止【生效】",
+      "old_doc_line": 330,
+      "theme": "首次命中判级顺序",
+      "inherit": "保留其决策问题和旧输出作对照",
+      "adapt_or_validate": "由假设内综合与校准映射重构，避免前一分支屏蔽后一反证及加反证反升级",
+      "target_nodes": "N8/N9",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R44",
+      "old_title": "发布核查与UI显示【生效，可能把内部等级变unknown】",
+      "old_doc_line": 350,
+      "theme": "发布审计",
+      "inherit": "引用、数据、版本和输出一致性检查",
+      "adapt_or_validate": "结构校验不等于科学正确；区分非透镜内部票、数据不足和未决原因",
+      "target_nodes": "N9",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R45",
+      "old_title": "候选枚举【生效于V2/LLM输入，不直接发布等级】",
+      "old_doc_line": 361,
+      "theme": "V2候选枚举",
+      "inherit": "全候选保留及构型可追溯",
+      "adapt_or_validate": "固定枚举仅作种子；支持LLM新组合，搜索预算不是物理准入阈值",
+      "target_nodes": "N2/N3",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R46",
+      "old_title": "每个构型的局部证据【生效于证据，不直接发布等级】",
+      "old_doc_line": 370,
+      "theme": "逐构型证据",
+      "inherit": "成员、未参与项、形态、颜色、模型响应按K组织",
+      "adapt_or_validate": "优先复用，但需改接完整B/W/T与局部测量、显式源分区",
+      "target_nodes": "N3/N4",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R47",
+      "old_title": "V2可判级合同【目前不是原规则或LLM的替代入口】",
+      "old_doc_line": 378,
+      "theme": "V2可判级合同",
+      "inherit": "有解释身份、数据来源和必要事实",
+      "adapt_or_validate": "不要把未确认同源、无物理拟合或任一辅助缺测变成全局不可判",
+      "target_nodes": "N0/N8/N9",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R48",
+      "old_title": "LLM实际读取的东西【实验生效，不覆盖原票】",
+      "old_doc_line": 388,
+      "theme": "LLM输入",
+      "inherit": "匿名数值、定义、引用，不读图/标签/旧票",
+      "adapt_or_validate": "改为统一事实图的受控视图，不再另造与主链互不相干的裁决输入",
+      "target_nodes": "N2/N4/N8",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R49",
+      "old_title": "LLM七条等级政策【软要求，由模型解释】",
+      "old_doc_line": 394,
+      "theme": "七条政策",
+      "inherit": "数据、构型、等级语义、竞争、颜色、作用域、物理确认边界",
+      "adapt_or_validate": "拆成可检验节点合同与案例断言；不能只写Prompt就视为执行正确",
+      "target_nodes": "全链",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R50",
+      "old_title": "假设阶段和知识背景【软要求＋部分硬校验】",
+      "old_doc_line": 408,
+      "theme": "假设与科学知识",
+      "inherit": "提出透镜及非透镜解释、引用科学依据",
+      "adapt_or_validate": "允许动态成员和新分支；新科学规则提议单独记录，不自动改正式参数",
+      "target_nodes": "N2/N4/N5",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R51",
+      "old_title": "LLM必须满足的硬校验【实验生效】",
+      "old_doc_line": 419,
+      "theme": "LLM硬校验",
+      "inherit": "ID、引用、有效数值、假设存在和数据可用",
+      "adapt_or_validate": "只硬校验工程/事实合同；不得机械要求新组合必须在旧程序清单里",
+      "target_nodes": "N3/N9",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R52",
+      "old_title": "补测、调用和交互限制【实验生效】",
+      "old_doc_line": 435,
+      "theme": "补测及调用限制",
+      "inherit": "工具白名单、输入绑定、预算、过程记录",
+      "adapt_or_validate": "用户已允许首版运行已有只读工具；缓存优先；不擅自训练/重拟合/改mask",
+      "target_nodes": "N5/N6/N7",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R53",
+      "old_title": "人工记录不是新的真值等级【当前不直接投票】",
+      "old_doc_line": 445,
+      "theme": "人工记录",
+      "inherit": "用户反馈是开发核对材料，不随意当物理真值",
+      "adapt_or_validate": "不让用户穷举类型；标签与人审资料的开发/验证角色明确分开",
+      "target_nodes": "审查/校准",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R54",
+      "old_title": "未部署或已退役的东西【不能当当前规则】",
+      "old_doc_line": 451,
+      "theme": "退役与未部署材料",
+      "inherit": "保留研究版本和负结果",
+      "adapt_or_validate": "不因文件存在就成为默认规则，不自动恢复历史模型或付费调用",
+      "target_nodes": "版本管理",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R55",
+      "old_title": "前景中心选择的实际条件【生效，间接改变所有几何】",
+      "old_doc_line": 457,
+      "theme": "前景中心",
+      "inherit": "坐标、参考中心与版本绑定",
+      "adapt_or_validate": "维持冻结中心；不让LLM挪中心以迎合某构型；光中心非自动质量中心真值",
+      "target_nodes": "N0/N3",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R56",
+      "old_title": "关键测量定义【生效，解释前述阈值】",
+      "old_doc_line": 470,
+      "theme": "量的定义",
+      "inherit": "单位、PSF、SNR、宽度、占据率和控制域定义",
+      "adapt_or_validate": "新旧同名量逐项对齐，区分仪器/数学定义与待调经验阈值",
+      "target_nodes": "N1/N3",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R57",
+      "old_title": "UI“需复核”标记和旧结果读取【生效于显示，不是另一次A/B判级】",
+      "old_doc_line": 477,
+      "theme": "显示／旧结果读取",
+      "inherit": "来源、版本、复核原因显式显示",
+      "adapt_or_validate": "UI不得把旧缓存或渲染标记变成新科学结论；本轮不新建UI",
+      "target_nodes": "N9/交付",
+      "execution": "migration_reference_only"
+    },
+    {
+      "old_id": "R58",
+      "old_title": "LLM格式数量限制【生效，违规会没有实验票】",
+      "old_doc_line": 482,
+      "theme": "LLM格式及数量限制",
+      "inherit": "受控结构化输出、引用和预算",
+      "adapt_or_validate": "格式修复不计新票；数量预算不当透镜等级条件，超限保留未查项",
+      "target_nodes": "全链",
+      "execution": "migration_reference_only"
+    }
+  ],
+  "legacy_declarations": [
+    {
+      "name": "legacy_geometry_only_A_compatibility",
+      "default": false,
+      "line": 111,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "enforce_aperture_local_corroboration_quality",
+      "default": false,
+      "line": 116,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "observation_min_finite_fraction",
+      "default": 0.99,
+      "line": 117,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "observation_min_reliability",
+      "default": 0.2,
+      "line": 118,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "evidence_low_specificity_threshold",
+      "default": 0.35,
+      "line": 119,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "common_radius_cv_max",
+      "default": 0.3,
+      "line": 120,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "tangential_misalignment_max_deg",
+      "default": 25.0,
+      "line": 121,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "unified_system_min_coverage_deg",
+      "default": 60.0,
+      "line": 122,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "clear_system_min_coverage_deg",
+      "default": 90.0,
+      "line": 123,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "tangential_compatible_max_deg",
+      "default": 35.0,
+      "line": 126,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "radial_alignment_min_deg",
+      "default": 65.0,
+      "line": 127,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "morphology_min_axis_ratio",
+      "default": 1.5,
+      "line": 128,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "short_arc_min_extent_deg",
+      "default": 20.0,
+      "line": 129,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "robust_arc_min_extent_deg",
+      "default": 30.0,
+      "line": 130,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "fold_pair_max_separation_deg",
+      "default": 60.0,
+      "line": 131,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "cusp_group_max_span_deg",
+      "default": 100.0,
+      "line": 132,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "compact_image_max_extent_deg",
+      "default": 25.0,
+      "line": 133,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "physical_group_max_separation_psf",
+      "default": 0.75,
+      "line": 138,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "physical_group_max_polar_separation_deg",
+      "default": 15.0,
+      "line": 139,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "cross_quad_min_gap_deg",
+      "default": 35.0,
+      "line": 142,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "cross_quad_max_gap_deg",
+      "default": 145.0,
+      "line": 143,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "configuration_max_radius_ratio",
+      "default": 3.0,
+      "line": 147,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "a_shadow_long_arc_min_extent_deg",
+      "default": 120.0,
+      "line": 153,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "a_shadow_configuration_max_radius_ratio",
+      "default": 2.0,
+      "line": 154,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "a_shadow_cusp_group_max_span_deg",
+      "default": 80.0,
+      "line": 155,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "a_shadow_multi_min_total_extent_deg",
+      "default": 45.0,
+      "line": 156,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "a_shadow_double_min_separation_deg",
+      "default": 120.0,
+      "line": 157,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "a_shadow_distributed_min_span_deg",
+      "default": 120.0,
+      "line": 158,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "a_shadow_distributed_min_pair_separation_deg",
+      "default": 30.0,
+      "line": 159,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "identity_ambiguous_max_angular_gap_deg",
+      "default": 15.0,
+      "line": 163,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "identity_ambiguous_max_radius_ratio",
+      "default": 1.5,
+      "line": 164,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "identity_separated_min_angular_gap_deg",
+      "default": 30.0,
+      "line": 165,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "observability_min_control_coverage",
+      "default": 0.5,
+      "line": 168,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "observability_visible_min_contrast_snr",
+      "default": 3.0,
+      "line": 169,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "observability_visible_min_positive_fraction",
+      "default": 0.5,
+      "line": 170,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "observability_broad_min_width_psf",
+      "default": 1.75,
+      "line": 171,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "independent_signal_survival_min",
+      "default": 0.5,
+      "line": 172,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "independent_signal_robust_min",
+      "default": 0.75,
+      "line": 173,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "tidal_asymmetry_proxy_high",
+      "default": 0.65,
+      "line": 174,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "curved_min_coverage_deg",
+      "default": 90.0,
+      "line": 175,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "curved_radial_width_max",
+      "default": 0.5,
+      "line": 176,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "curved_local_alignment_min",
+      "default": 0.67,
+      "line": 177,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "foreground_disc_core_overlap_min",
+      "default": 0.25,
+      "line": 182,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "foreground_disc_radial_width_min",
+      "default": 0.55,
+      "line": 183,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "foreground_disc_local_tangential_max",
+      "default": 0.34,
+      "line": 184,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_min_pixels",
+      "default": 5,
+      "line": 187,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_min_snr",
+      "default": 4.0,
+      "line": 188,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_min_extent_deg",
+      "default": 8.0,
+      "line": 189,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_min_axis_ratio",
+      "default": 1.4,
+      "line": 190,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_tangential_max_deg",
+      "default": 35.0,
+      "line": 191,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_clear_snr",
+      "default": 7.0,
+      "line": 192,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_clear_extent_deg",
+      "default": 50.0,
+      "line": 193,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_clear_axis_ratio",
+      "default": 1.5,
+      "line": 194,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_clear_tangential_max_deg",
+      "default": 25.0,
+      "line": 195,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_ringlike_extent_deg",
+      "default": 90.0,
+      "line": 196,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_companion_extent_deg",
+      "default": 15.0,
+      "line": 197,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_min_azimuth_separation_deg",
+      "default": 30.0,
+      "line": 198,
+      "status": "existing_default_not_newly_validated"
+    },
+    {
+      "name": "candidate_grade_max_radius_ratio",
+      "default": 3.0,
+      "line": 199,
+      "status": "existing_default_not_newly_validated"
+    }
+  ],
+  "scope": "Reviewed migration inventory; not calibrated rules. Config declarations are not a complete list of free thresholds."
+}

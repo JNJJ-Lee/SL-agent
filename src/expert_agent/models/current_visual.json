@@ -1,0 +1,16 @@
+{
+  "model_file": "foreground_display.json",
+  "model_sha256": "c4cfbfe9bc109177eca07aa74546b1b89b8a5a99acd259d3ecd18f1589f8600b",
+  "purpose": "autonomous FITS foreground support and learned display selection",
+  "target_ranking_model_included": false,
+  "development_replay_required": true,
+  "structure_model_file": "observed_structure_support.json",
+  "structure_model_sha256": "4fc64b85092bca9766491f2cf2822819e1b5c2dec31e9671ef9d490fc84df2af",
+  "structure_purpose": "Observed structure roles and one-pixel SEP support; no foreground refit or grade model",
+  "structure_pixel_model_file": "structure_pixel_selection.json",
+  "structure_pixel_model_sha256": "b4fbb5d1e22e46958c3c303f348573d420219c29a43fb6e7ed236c5a6d614ab8",
+  "structure_pixel_purpose": "Single pixel selection from continuous 75% existing and 25% wider-context scores; no extra admission rule or arc/grade teaching",
+  "structure_boundary_policy_file": "structure_boundary.json",
+  "structure_boundary_policy_sha256": "5f2c0ce6158c2ed302cd57da429e46d8a4a15d4119adf9ce68625bc3613df1a3",
+  "structure_boundary_purpose": "Original pixel support followed by local-relative 50% inner-one-pixel boundary with retained geometry; fixed alternative only on demand"
+}
