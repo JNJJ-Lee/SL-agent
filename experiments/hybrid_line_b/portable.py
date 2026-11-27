@@ -10,7 +10,11 @@ def observation_bundle(obs,source,out):
     source=Path(source);out=Path(out);out.mkdir(parents=True,exist_ok=False)
     ap=source/'vision_artifacts.npz'
     with np.load(ap,allow_pickle=False) as a:
-        arrays={k:a[k].copy() for k in ('data','rms','residual','model','psf')}
+        # PSF is optional in a user FITS; VisionPipeline records the effective
+        # FWHM in structure_expression. Keep a neutral kernel when no image
+        # kernel was supplied instead of failing with a KeyError.
+        arrays={k:a[k].copy() for k in ('data','rms','residual','model')}
+        arrays['psf']=a['psf'].copy() if 'psf' in a.files else np.ones((1,1),dtype=float)
         labels=a['structure_signal_labels'].copy();full=a['structure_pixel_mask'].astype(bool);domain=a['structure_pixel_domain'].astype(bool)
         probability=a['structure_pixel_probability'].copy()
     if arrays['data'].shape!=(300,300):raise ValueError('B workflow requires native 300x300 cutouts')
