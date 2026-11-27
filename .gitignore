@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+outputs/
+.lensagent_llm/
+.env
+*.fits
+*.fit
+*.fts
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.png
+*.jpg
