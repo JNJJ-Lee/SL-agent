@@ -1,4 +1,5 @@
 """Seal and report observed B-line outcomes; never synthesize missing experiments."""
+from expert_agent.portable_fonts import portable_font
 import json
 from pathlib import Path
 from collections import Counter
@@ -95,7 +96,7 @@ v2完成0/4：三次将整份工具回执当具体观测支持/反证，另一�
     (out/'报告_CN.md').write_text(text,encoding='utf8')
     canvas=Image.new('RGB',(1600,1040),'#101827');draw=ImageDraw.Draw(canvas)
     font_path='C:/Windows/Fonts/msyh.ttc'
-    title=ImageFont.truetype(font_path,38);body=ImageFont.truetype(font_path,27);small=ImageFont.truetype(font_path,23)
+    title=portable_font(font_path,38);body=portable_font(font_path,27);small=portable_font(font_path,23)
     draw.text((50,35),'LensAgent B线｜混合Agent验收状态',font=title,fill='white')
     blocks=[('原始观测与模型隔离','4例原图核对；旧识别重放一致；建模网络禁用','#174e46'),
         ('当前：可靠表达验收未通过','v1 2/4；v2 0/4；保留科学守卫与失败记录','#71383c'),

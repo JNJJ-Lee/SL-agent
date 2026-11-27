@@ -1,4 +1,5 @@
 """Frozen-input offline trial, never a DeepSeek run or automatic mask update."""
+from expert_agent.portable_fonts import portable_font
 import argparse,hashlib,json
 from pathlib import Path
 import numpy as np
@@ -13,7 +14,7 @@ def write(path,value):path.write_text(json.dumps(value,ensure_ascii=False,indent
 def preview(arrays,target,compact,study,path):
     y,x=np.where(target);x0=max(0,int(x.min())-6);x1=min(target.shape[1],int(x.max())+7);y0=max(0,int(y.min())-6);y1=min(target.shape[0],int(y.max())+7)
     raw=arrays['data'][y0:y1,x0:x1];lo,hi=np.percentile(raw[np.isfinite(raw)],[1,99.5]);g=np.uint8(np.arcsinh(20*np.clip((raw-lo)/max(hi-lo,1e-9),0,1))/np.arcsinh(20)*255)
-    scale=max(2,min(12,360//max(g.shape)));font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',14)
+    scale=max(2,min(12,360//max(g.shape)));font=portable_font('C:/Windows/Fonts/msyh.ttc',14)
     from scipy import ndimage as ndi
     def panel(masks):
         rgb=np.repeat(np.flipud(g)[:,:,None],3,2);rgb=np.repeat(np.repeat(rgb,scale,0),scale,1)

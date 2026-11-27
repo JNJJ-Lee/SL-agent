@@ -72,10 +72,13 @@ def load_models(root):
     if str(root) not in sys.path:sys.path.insert(0,str(root))
     from scripts import infer_system_proposals_20261102 as runtime
     bank=root/'outputs/system_proposal_learning_20261102/run01'
+    packaged=Path(__file__).resolve().parents[1]/'models/hybrid_b'
+    if not (bank/'model_all_final.json').exists():bank=packaged
     rank_path=bank/'model_all_final.json';binding_path=bank/'runtime_numeric_binding.json'
     rank=json.loads(rank_path.read_text(encoding='utf8'))
     runtime.check_runtime_binding(rank,json.loads(binding_path.read_text(encoding='utf8')),file_sha(rank_path))
     upstream_path=root/'outputs/grouping_learning_20261102/run01/models.json'
+    if not upstream_path.exists():upstream_path=packaged/'models.json'
     if file_sha(upstream_path)!=rank['upstream_models_sha256']:raise ValueError('Upstream models changed')
     upstream=json.loads(upstream_path.read_text(encoding='utf8'))['models']
     provenance=dict(upstream_sha256=file_sha(upstream_path),ranker_sha256=file_sha(rank_path),

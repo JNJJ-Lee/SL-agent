@@ -1,4 +1,5 @@
 """Raw FITS, explicit coordinates and deterministic mask operations. No old pipeline imports."""
+from expert_agent.portable_fonts import portable_font
 from dataclasses import dataclass
 from pathlib import Path
 import hashlib
@@ -90,7 +91,7 @@ class View:
 def tile_guide(im):
     """Uniform coordinate guide, independent of image content."""
     im=im.copy(); draw=ImageDraw.Draw(im); s=im.width/300
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',22)
+    font=portable_font('C:/Windows/Fonts/arial.ttf',22)
     for x in range(6):
         for y in range(6):
             left=int(x*50*s); top=int((250-y*50)*s)

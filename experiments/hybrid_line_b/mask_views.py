@@ -1,4 +1,5 @@
 """Presentation-only exact-mask views. Never feeds generated views back into a run."""
+from expert_agent.portable_fonts import portable_font
 import numpy as np
 from scipy import ndimage as ndi
 from PIL import Image,ImageDraw,ImageFont
@@ -13,7 +14,7 @@ def support_bitmap(mask,bounds,scale):
     return Image.fromarray(a).convert('RGB').resize(((x1-x0)*scale,(y1-y0)*scale),Image.Resampling.NEAREST)
 
 
-def _font(size):return ImageFont.truetype('C:/Windows/Fonts/arial.ttf',size)
+def _font(size):return portable_font('C:/Windows/Fonts/arial.ttf',size)
 
 
 def _panel(grey,masks,selected,colors,bounds,scale,mode,center):

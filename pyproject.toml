@@ -34,7 +34,7 @@ where = ["src"]
 include = ["expert_agent*"]
 
 [tool.setuptools.package-data]
-expert_agent = ["skills/*.md", "knowledge/*.md", "models/*.json"]
+expert_agent = ["skills/*.md", "knowledge/*.md", "models/*.json", "models/hybrid_b/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

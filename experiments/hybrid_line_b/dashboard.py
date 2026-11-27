@@ -245,6 +245,26 @@ def collect_data(lane):
                  'images':foreground,'rounds':[],'uncertainties':[],'claims':[]}]
         stages[1]['images']=foreground_views(bundle,store)+stages[1]['images']
         stages.extend(_stage(node,run,state,store) for node in ('visual','stitch','system','review'))
+        study_root=base/'global_consensus_20261128_final'
+        study=read(study_root/'results.json',{}).get('cases',{}).get(case)
+        if study and study['input_sha256']==original.get('bundle_sha256'):
+            note={'C007':'程序能提出围绕中心的成员子集，远处干扰不进入该方案；仍含弱小块，尚未验证最终LLM选择。',
+                  'C005':'程序提出不含S3的外圈候选，但没有证明其余8块属于一个完整系统；部分候选仍含S3。',
+                  'C250':'完整四像方案已登记且固定呈现；旧LLM只选S1/S4，新的选择收益尚未实跑验证。'}
+            next(s for s in stages if s['id']=='system')['global_consensus_study']=dict(
+                note=note[case],report_uri=(study_root/'index.html').as_uri()+'#'+case,
+                candidates=[dict(family=q['family'],members=q['members'],image=store.file(study_root/q['preview'],
+                    '离线程序候选：'+','.join(q['members']),False,'绿=本方案成员；橙=方案外，未删除。黄线仅形态拟合，非临界线。')) for q in study['candidates']])
+        extra_root=base/'target_geometry_review_20261127'
+        extra=read(extra_root/'results.json',{}).get('cases',{}).get(case)
+        if root.name in CLOSURE_ROOTS and extra and extra['input_sha256']==original.get('bundle_sha256'):
+            notes={'C007':'新增前景相对位置/光模型重叠事实；未自动删除旧结构。',
+                'C005':'本次人工反馈要求排S3、其余8块保留，另存人工分支；旧模型输出未改，后续组合尚未重跑。',
+                'C009':'额外传统重拟合：中心只移0.34px，局部略好但外围诊断变差；未自动采用。',
+                'C250':'程序已提出S1/S2/S3/S4非等半径四像调查提示；尚无新的LLM验证。'}
+            section=dict(report_uri=(extra_root/'index.html').as_uri(),note=notes.get(case,''),actor='offline_program_or_user_feedback_not_LLM')
+            if case=='C009':section['image']=store.file(extra_root/'C009_residual_comparison.png','额外传统重拟合：固定±5RMS残差对照',False,'事后独立试验，非旧运行步骤；未自动采用，不表示前景已合格。')
+            next(s for s in stages if s['id']==('foreground' if case=='C009' else 'visual'))['target_review']=section
         if root.name=='scoped_handoff_retry_20261126' and name=='C104_r1':
             from .peak_shape.view import attachment
             shape_study=attachment(lane,case,original.get('raw_fits_sha256'),store)

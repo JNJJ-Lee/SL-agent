@@ -17,9 +17,11 @@ vm.runInNewContext(source.replace(/  render\(\);\n\}\)\(\);\n$/,'  window.panelF
 const text=node=>[node.textContent||'',...node.children.map(text)].join(' ');
 function render(selection){const s={id:'stitch',title:'碎片拼接',kind:'agent',status:'completed',summary:'',rounds:[],process:[],images:[],claims:[],uncertainties:[],selection_summary:{phase_directories:[],...selection}};window.uiForTest.run.stages=[s];return text(window.panelForTest(s));}
 const retained=render({status:'selected',selected:[{id:'I1',label:'[S1]'},{id:'I2',label:'[S2 + S3]'}],validation_warnings:['global reason mismatch'],
+  merge_proposals:[{id:'I2',label:'[S2 + S3]'}],standalone_preserved:[{id:'I1',label:'[S1]'}],separate_alternatives:[],
   image_dispositions:[{image_id:'I1',disposition:'single_independent',reason:'retained separately'},{image_id:'I2',disposition:'assembled_complete',reason:'assembled'}],
   support_facts:[{image_id:'I1',structures:['S1'],support_kind:'single_structure'},{image_id:'I2',structures:['S2','S3'],support_kind:'multi_structure'}]});
-assert.ok(retained.includes('明确保留 2 个方案'));
+assert.ok(retained.includes('保留 1 个拼接候选')&&retained.includes('保持单结构：[S1]'));
+assert.ok(!retained.includes('方案1：[S1]'));
 assert.ok(retained.includes('已接受选择仍有效')&&retained.includes('global reason mismatch'));
 assert.ok(retained.includes('模型逐像声明')&&retained.includes('单独保留的独立像')&&retained.includes('已拼接完整的像'));
 assert.ok(retained.includes('程序结构支持事实')&&retained.includes('单结构支持')&&retained.includes('多结构支持'));

@@ -43,6 +43,8 @@ def main():
     m=prepare_cohort(lane,root)
     if not args.live:print(json.dumps(dict(cases=[r['case'] for r in m['cases']],skipped=len(m['skipped']),expected_RMB='12-20 inclusive of earlier probes; stop at20',cap_RMB=20)));return
     base=open_batch(lane,BATCH,BINDING,max_calls=8);bound=sources(lane)
+    for name in ('global_consensus.py','global_tools.py','target_context.py','stitch_policy.py'):
+        p=lane/'experiments/hybrid_line_b'/name;bound[str(p.relative_to(lane))]=file_sha(p)
     for folder in ('attachment_active','arc_attachments','peak_shape','scoped_handoff','closure_batch'):
         bound.update({str(p.relative_to(lane)):file_sha(p) for p in (lane/'experiments/hybrid_line_b'/folder).glob('*.py')})
     revision=digest(bound)[:12];record=dict(binding=BINDING,sources=bound,phases=ActiveTools.phase_plan,revisit=ActiveTools.revisit_plan,input_manifest_sha256=file_sha(root/'inputs_manifest.json'))

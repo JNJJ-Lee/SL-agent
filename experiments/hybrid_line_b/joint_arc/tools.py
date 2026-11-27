@@ -1,4 +1,5 @@
 """Reference hypotheses and pinned, per-role candidate review in the whole chain."""
+from expert_agent.portable_fonts import portable_font
 import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -147,7 +148,7 @@ class JointTools(DeblendTools):
         self.s.scene.render(refpath,mask=reference,bounds=bounds,scale=max(2,min(8,480//max(bounds[2]-bounds[0],bounds[3]-bounds[1]))),grid=True)
         left=Image.open(out).convert('RGB');right=Image.open(refpath).convert('RGB');right.thumbnail((480,480))
         canvas=Image.new('RGB',(left.width+500,max(left.height,right.height+70)),(24,27,32));canvas.paste(left,(0,0));canvas.paste(right,(left.width+10,65))
-        d=ImageDraw.Draw(canvas);f=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',14)
+        d=ImageDraw.Draw(canvas);f=portable_font('C:/Windows/Fonts/arial.ttf',14)
         d.text((left.width+10,10),'REFERENCE SUPPORTS: '+(','.join(refs) or 'NONE'),font=f,fill='white')
         d.text((left.width+10,32),'Same-source hypothesis; not confirmed. Native xy.',font=f,fill='white')
         canvas.save(out);view['sha256']=file_sha(out)

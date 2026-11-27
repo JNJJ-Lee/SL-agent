@@ -21,6 +21,7 @@ def orchestrate(state,tools,client_factory,directory):
     final_phase_index=getattr(tools,'final_phase_index',3)
     while True:
         for index,(node,limit) in enumerate(phases):
+            if hasattr(tools,'call_limit'):limit=tools.call_limit(node,limit,revisited)
             if (not revisited and index==final_phase_index) or (revisited and node=='stitch'):
                 for key in ('stitch','system'):tools.selections[key]=[];tools.selection_versions.pop(key,None)
             state.nodes.pop(node,None)

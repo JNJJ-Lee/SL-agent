@@ -1,4 +1,5 @@
 """Static report figures and project status update; no science inference."""
+from expert_agent.portable_fonts import portable_font
 from pathlib import Path
 import shutil
 import json
@@ -9,7 +10,7 @@ from experiments.llm_first_arc_discovery.core import write_json
 
 def architecture():
     im=Image.new('RGB',(1500,1000),'#0f172a'); d=ImageDraw.Draw(im)
-    font=lambda size:ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',size)
+    font=lambda size:portable_font('C:/Windows/Fonts/msyh.ttc',size)
     d.text((50,28),'LLM-First Arc Discovery',font=font(38),fill='#f8fafc')
     d.text((50,88),'独立原始图像路线 · 2026-11-26 · 工程过程已发生，科学精度未通过',font=font(24),fill='#cbd5e1')
     def card(x,y,w,h,title,lines,color='#38bdf8'):

@@ -1,4 +1,5 @@
 """Offline real-pixel study. All proposals are saved; no LLM, truth lookup or promotion."""
+from expert_agent.portable_fonts import portable_font
 import json,hashlib,sys,importlib.metadata
 from pathlib import Path
 import numpy as np
@@ -13,7 +14,7 @@ def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2,allow_nan=False),encoding='utf8')
 def preview(arrays,target,study,path):
     y,x=np.where(target);x0=max(0,int(x.min())-7);x1=min(target.shape[1],int(x.max())+8);y0=max(0,int(y.min())-7);y1=min(target.shape[0],int(y.max())+8)
-    scale=max(2,min(10,400//max(x1-x0,y1-y0)));font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',14)
+    scale=max(2,min(10,400//max(x1-x0,y1-y0)));font=portable_font('C:/Windows/Fonts/msyh.ttc',14)
     raw=arrays['data'][y0:y1,x0:x1];finite=np.isfinite(raw);lo,hi=np.percentile(raw[finite],[1,99.5]);den=max(float(hi-lo),1e-12)
     def panel(plane,masks):
         a=np.clip((np.nan_to_num(plane[y0:y1,x0:x1],nan=lo)-lo)/den,0,1);g=np.uint8(np.arcsinh(20*a)/np.arcsinh(20)*255)

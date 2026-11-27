@@ -37,6 +37,8 @@ def summarize(node,state,rounds):
             meaning='Current-version node decision. Registered hypotheses are not necessarily selected or physically confirmed.')
         for field in ('validation_warnings','image_dispositions','support_facts'):
             output[field]=list(decision.get(field,[]))
+        if decision.get('global_comparison') is not None:
+            output['global_comparison']=decision['global_comparison']
         if outcome in ('selected','reused'):
             output['selected']=_resolve(node,state,decision.get('ids',[]))
         if decision.get('actor')=='program' and 'Program-observed bounded_stop' in (decision.get('reason') or ''):
@@ -47,4 +49,7 @@ def summarize(node,state,rounds):
         output['status']='selected' if args['ids'] else 'abstained'
         output['selected']=_resolve(node,state,args['ids'])
     output['proposed_count']=sum(a['name']==node and a['result'].get('status')!='rejected' for a in actions)
+    if node=='stitch':
+        from .stitch_policy import group_display
+        output.update(group_display(output['selected']))
     return output

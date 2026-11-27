@@ -12,7 +12,14 @@ from experiments.hybrid_line_b.process_records import record_event
 def node_loop(state,tools,client,node,directory,limit):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=False)
     records=[];errors=0;last=[];started=time.monotonic();status='bounded_stop';progress=[]
-    for index in range(limit):
+    adaptive=hasattr(tools,'extension_reason')
+    for index in range(8 if adaptive else limit):
+        if index>=limit:break
+        if adaptive and index==limit-2 and limit<8:
+            reason=tools.extension_reason(node,records)
+            if reason:
+                previous=limit;limit=min(8,limit+2)
+                state.events.append(dict(operation='budget_extension',node=node,from_calls=previous,to_calls=limit,reason=reason,actor='program',version=state.version));state.save()
         packet=tools.packet(node)
         closing=index==limit-1
         content=[{'type':'text','text':json.dumps({'current':packet['text'],'last_actions':last,

@@ -45,7 +45,11 @@ def compatibility_fingerprint():
 def check_runtime_binding(bundle,binding,model_sha):
     if bundle['feature_names']!=list(system.FEATURE_NAMES):raise ValueError('Model feature names/order incompatible')
     if binding['model_sha256']!=model_sha:raise ValueError('Model snapshot changed')
-    if binding['fingerprint']!=compatibility_fingerprint():raise ValueError('Numeric feature implementation changed; revalidation required')
+    actual=compatibility_fingerprint();expected=dict(binding['fingerprint'])
+    # File hashes/feature ASTs stay strict; separators are platform syntax only.
+    for fingerprint in (actual,expected):
+        fingerprint['numeric_modules']={k.replace('\\','/'):v for k,v in fingerprint['numeric_modules'].items()}
+    if expected!=actual:raise ValueError('Numeric feature implementation changed; revalidation required')
 
 
 def raw_features(context):

@@ -103,10 +103,9 @@ def _read_optional_wcs(header: fits.Header) -> tuple[WCS | None, float | None]:
     """Read celestial coordinates only for FITS that declare coordinate axes."""
     if not any(key.startswith("CTYPE") for key in header):
         return None, None
-    from astropy.wcs import WCS
-    from astropy.wcs.utils import proj_plane_pixel_scales
-
     try:
+        from astropy.wcs import WCS
+        from astropy.wcs.utils import proj_plane_pixel_scales
         candidate = WCS(header)
         if not candidate.has_celestial:
             return None, None

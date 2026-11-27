@@ -1,4 +1,5 @@
 """Raw-aligned diagnostic panels; curve and split proposals are explicitly annotations."""
+from expert_agent.portable_fonts import portable_font
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -33,7 +34,7 @@ def diagnostic(state,sid,result,path):
         panels.append((p.get('id','Q'+str(i+1))+' kept GREEN / separated ORANGE',painted(p['kept'],(85,225,145),p['separated'])))
     cols=min(3,len(panels));rows=(len(panels)+cols-1)//cols;pw=base.width;ph=base.height
     canvas=Image.new('RGB',(cols*pw,rows*(ph+30)+35),(24,27,32));draw=ImageDraw.Draw(canvas)
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',13)
+    font=portable_font('C:/Windows/Fonts/arial.ttf',13)
     for i,(title,im) in enumerate(panels):
         x=(i%cols)*pw;y=(i//cols)*(ph+30);canvas.paste(im,(x,y+30));draw.text((x+7,y+8),title,fill='white',font=font)
     draw.text((8,canvas.height-25),f'Native xy crop {bounds}; y up. Geometric proposal, not physical identity.',fill=(190,197,209),font=font)

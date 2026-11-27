@@ -1,4 +1,5 @@
 """Seal predictions before local references; report mechanics and science separately."""
+from expert_agent.portable_fonts import portable_font
 from pathlib import Path
 import gzip
 import json
@@ -160,7 +161,7 @@ def evaluate(lane,root,rows):
 
 def flow(lane,summary):
     im=Image.new('RGB',(1500,1040),'#101827');d=ImageDraw.Draw(im)
-    font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',29);small=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',22)
+    font=portable_font('C:/Windows/Fonts/msyh.ttc',29);small=portable_font('C:/Windows/Fonts/msyh.ttc',22)
     d.text((45,20),'LensAgent B线｜完整节点流程与紧凑信息',font=font,fill='white')
     texts=[('输入与传统前景 / 旧识别','原图、RMS和来源核验；无建模网络'),
            ('视觉调查与区域修订','按问题看图/测量；修改后图回看；保留未决'),
