@@ -1,12 +1,16 @@
 # B线混合 Agent：自有样本入口
-新入口从用户FITS重新执行传统前景处理和旧识别，生成本次区域记录，然后进入DeepSeek区域调查、拼接、系统组合和复核。运行所需的旧识别与数值提议模型已包含；无需历史inventory或旧实验缓存。禁止建模神经网络。ABC仍待科学校准。## 安装（Python 3.12）
+新入口从用户FITS重新执行传统前景处理和旧识别，生成本次区域记录，然后进入DeepSeek区域调查、拼接、系统组合和复核。运行所需的旧识别与数值提议模型已包含；无需历史inventory或旧实验缓存。禁止建模神经网络。ABC仍待科学校准。
+
+## 安装（Python 3.12）
 在下载的仓库目录中创建独立环境并安装依赖：
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install "astropy>=7,<8" .
 ```
 Linux/macOS 将 `.venv\Scripts\python` 换成 `.venv/bin/python`。
-样本由使用者提供，不需要原作者的样本库、盘符、旧输出或密钥。## 完整运行自己的样本
+样本由使用者提供，不需要原作者的样本库、盘符、旧输出或密钥。
+
+## 完整运行自己的样本
 B线当前支持原生300×300的Euclid VIS切图（VIS_FLUX，VIS_RMS，PSF可选）。在PowerShell设置自己的DeepSeek密钥后运行：
 ```powershell
 $env:DEEPSEEK_API_KEY="你自己的密钥"
