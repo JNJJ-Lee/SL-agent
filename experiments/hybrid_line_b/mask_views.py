@@ -54,7 +54,8 @@ def _panel(grey,masks,selected,colors,bounds,scale,mode,center):
     return canvas
 
 
-def render_views(flux,masks,active,center):
+def render_views(flux,masks,active,center,*,include_structures=True,
+                 scopes=('full','local'),modes=('raw','outline','fill','support')):
     flux=np.asarray(flux,float);h,w=flux.shape
     clean={};union=np.zeros(flux.shape,bool)
     for sid in sorted(active,key=lambda s:int(s[1:])):
@@ -77,14 +78,17 @@ def render_views(flux,masks,active,center):
     def views(ids):
         out={}
         for scope,bounds in [('full',[0,0,w,h]),('local',local)]:
+            if scope not in scopes:continue
             size=max(bounds[2]-bounds[0],bounds[3]-bounds[1]);scale=min(8,max(1,640//size))
             out[scope]={'bounds':bounds,'scale':scale,
-                **{mode:_panel(grey,clean,ids,colors,bounds,scale,mode,center) for mode in ('raw','outline','fill')}}
-            mask=np.logical_or.reduce([clean[sid] for sid in ids]) if ids else np.zeros(flux.shape,bool)
-            out[scope]['support']=support_bitmap(mask,bounds,scale)
+                **{mode:_panel(grey,clean,ids,colors,bounds,scale,mode,center) for mode in ('raw','outline','fill') if mode in modes}}
+            if 'support' in modes:
+                mask=np.logical_or.reduce([clean[sid] for sid in ids]) if ids else np.zeros(flux.shape,bool)
+                out[scope]['support']=support_bitmap(mask,bounds,scale)
         return out
     structures=[]
     for sid,mask in clean.items():
+        if not include_structures:break
         yy,xx=np.where(mask)
         structures.append(dict(id=sid,color=list(colors[sid]),pixels=int(mask.sum()),
             bounds=[int(xx.min()),int(yy.min()),int(xx.max()+1),int(yy.max()+1)],views=views([sid])))

@@ -67,3 +67,7 @@ body{background:var(--bg);color:var(--ink)}button{color:inherit}.workspace{margi
  .canvas-shell .topbar button:active{translate:0 1px}
 }
 .selection-story .image-card{width:40%}
+.grade-dual-card{margin-top:18px;padding:16px;border:1px solid #b7ccd5;border-radius:16px;background:#f8fbfc}
+.grade-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grade-cell{padding:14px;border-radius:12px;background:#fff;border:1px solid #d7e3e8;display:flex;flex-direction:column;gap:5px}
+.grade-cell.shadow{border-color:#7fb7c8;background:#f2fbfd}.grade-label{font-size:13px;color:#67808d}.grade-value{font-size:28px;color:#23394d}.grade-cell small{color:#728e9f}

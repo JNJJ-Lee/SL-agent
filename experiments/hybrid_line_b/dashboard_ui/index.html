@@ -10,12 +10,17 @@
 <section id="canvas-sample" aria-label="当前样本信息"><strong id="canvas-sample-title"></strong><small id="canvas-sample-meta"></small></section>
 <aside id="sidebar">
   <div class="brand"><span class="brand-icon">L</span><div>LensAgent<small>B线 · 混合调查</small></div></div>
+  <a class="text-button" href="http://127.0.0.1:8768/" target="_blank" rel="noopener">导入 FITS 并运行 ↗</a>
+  <small style="padding:0 12px;color:#8292a8">先双击根目录“启动B线.cmd”</small>
+  <small style="padding:8px 12px;color:#8292a8">当前新运行：前景 → 识别/调查 → 拼接 → 系统组合 → 规则评级；独立复核已暂停。历史结果按原流程展示。</small>
+  <small style="padding:0 12px 8px;color:#8292a8">拼接与组合接口试验：保留原候选，每个Mask版本自动补充最多2个继承拼接的分区假设。历史结果不代表新接口已实跑。</small>
+  <small style="padding:0 12px 8px;color:#8292a8">当前评级已移除“必须有第二种前景拟合的正支持才能评A”的门槛；其他证据要求保留。历史等级未按新规则重写。</small>
   <label class="search"><span>⌕</span><input id="search" type="search" placeholder="查找样本或版本" aria-label="查找样本或版本"></label>
   <label class="search"><input id="node-search" type="search" placeholder="搜索模块 / 操作" aria-label="搜索流程节点"></label><nav id="node-nav" class="node-navigation" aria-label="流程目录"></nav><div class="sidebar-label">样本与运行</div><nav id="run-list" aria-label="样本运行"></nav>
   <footer class="side-footer"><span class="offline-dot"></span>本地只读 · 不调用模型<button id="version-button" class="text-button">版本与同步说明 ↗</button></footer>
 </aside>
 <div class="workspace">
-  <header class="topbar"><button id="menu" class="icon-button sidebar-toggle" aria-label="切换样本侧栏" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 5v14"/></svg></button><span class="backend-heading">实验工作台 <span class="crumb">/ 详细后端</span></span><div class="top-actions"><button id="return-canvas" class="quiet-button">返回画布</button><button id="reload" class="quiet-button">刷新</button><button id="reference-button" class="quiet-button">人工对照</button><button id="version-short" class="version-chip">展示版本</button><button id="all-trees" class="quiet-button">展开全部调查树</button><button id="enter-backend" class="quiet-button">详细流程 ↗</button></div></header>
+  <header class="topbar"><button id="menu" class="icon-button sidebar-toggle" aria-label="切换样本侧栏" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 5v14"/></svg></button><span class="backend-heading">实验工作台 <span class="crumb">/ 详细后端</span></span><div class="top-actions"><button id="return-canvas" class="quiet-button">返回画布</button><button id="reload" class="quiet-button">刷新</button><button id="human-edit" class="quiet-button" title="先启动根目录的启动B线人工校正.cmd">人工校正 ↗</button><button id="reference-button" class="quiet-button">人工对照</button><button id="version-short" class="version-chip">展示版本</button><button id="all-trees" class="quiet-button">展开全部调查树</button><button id="enter-backend" class="quiet-button">详细流程 ↗</button></div></header>
   <main id="main" tabindex="-1">
     <section class="hero"><div class="eyebrow">VISUAL INVESTIGATION</div><div class="hero-title"><h1 id="run-title">正在载入</h1><span id="run-state" class="pill"></span></div><p id="run-subtitle" class="muted"></p><div id="metrics" class="metrics"></div></section>
     <div class="view-switch segmented"><button id="canvas-view" class="selected">调查画布</button><button id="detail-view">详细过程 HTML</button></div>

@@ -1,13 +1,23 @@
-name: Portable input smoke
+name: B human UI portable checks
 on: [push, workflow_dispatch]
 jobs:
   portable:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'astropy>=7,<8' '.[dev]'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -c constraints-python312.txt ".[dev]"
+      - run: python -m pytest tests -q
+      - run: node --test tests/b_manual_ui_test.cjs tests/b_run_timeline_ui_test.cjs tests/b_selection_ui_test.cjs tests/canvas_ui_test.cjs
       - run: python scripts/portable_smoke.py
+      - run: python scripts/portable_ui_smoke.py

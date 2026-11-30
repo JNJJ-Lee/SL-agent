@@ -147,7 +147,7 @@ class BudgetLedger:
         with sqlite3.connect(self.path, timeout=30) as connection:
             connection.execute("BEGIN IMMEDIATE")
             used = connection.execute("SELECT COALESCE(SUM(COALESCE(charged,reserved)),0) FROM calls WHERE experiment=?", (self.config.experiment_id,)).fetchone()[0]
-            if used + amount > self.config.budget_rmb:
+            if getattr(self.config, 'enforce_budget_limit', True) and used + amount > self.config.budget_rmb:
                 raise LLMServiceError("budget_exhausted")
             connection.execute("INSERT INTO calls VALUES (?,?,?,NULL,'reserved')", (identity, self.config.experiment_id, amount))
         return identity

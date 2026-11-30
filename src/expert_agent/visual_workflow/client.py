@@ -32,8 +32,11 @@ class VisionConfig:
     timeout: float = 180.0
     price_exchange_estimate: float = 7.5
     experiment_id: str = 'visual-workflow-v1'
+    enforce_budget_limit: bool = True
 
     def __post_init__(self):
+        if type(self.enforce_budget_limit) is not bool:
+            raise ValueError('Invalid budget enforcement flag')
         if self.vision_model != 'deepseek-flash':
             raise ValueError('Unsupported vision model')
         if type(self.enabled) is not bool:
@@ -131,7 +134,7 @@ class VisionClient:
     def complete(self, messages, tools=None, tool_choice='auto'):
         if not self.config.enabled:
             raise LLMServiceError('disabled')
-        if self.config.budget_rmb <= 0:
+        if self.config.enforce_budget_limit and self.config.budget_rmb <= 0:
             raise LLMServiceError('budget_required')
         if self.calls >= self.config.max_calls:
             raise LLMServiceError('call_limit')

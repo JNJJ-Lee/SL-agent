@@ -65,6 +65,7 @@ class VisionPipeline:
         foreground_override: ForegroundOverride | None = None,
         *,
         extra_fit_exclude: np.ndarray | None = None,
+        preserve_structure_models: bool = False,
     ) -> ObservationDocument:
         output: Path | None = None
         if output_dir is not None:
@@ -83,6 +84,11 @@ class VisionPipeline:
         # training-domain signal. Both keep the established explicit path.
         if foreground_override is not None or image.input_format != "fits":
             runtime_config = replace(runtime_config, foreground_support_model_path=None,structure_support_model_path=None,structure_pixel_model_path=None,structure_boundary_policy_path=None)
+            if preserve_structure_models and foreground_override is not None and image.input_format == "fits":
+                runtime_config = replace(runtime_config,
+                    structure_support_model_path=self.config.structure_support_model_path,
+                    structure_pixel_model_path=self.config.structure_pixel_model_path,
+                    structure_boundary_policy_path=self.config.structure_boundary_policy_path)
         if image.input_format == "png":
             # Rendered PNGs lack calibrated flux/RMS and can contain thousands
             # of thresholded display-noise islands. Use a conservative reduced

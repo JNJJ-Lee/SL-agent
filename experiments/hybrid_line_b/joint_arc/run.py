@@ -15,17 +15,27 @@ CASES=('C104','C030','C048','C250','C006')
 LIMITS=dict(stitch=5,system=5,visual=8,review=5)
 
 
-def orchestrate(state,tools,client_factory,directory):
+def orchestrate(state,tools,client_factory,directory,*,grade_enabled=True):
     directory=Path(directory);results={};counter=0;revisited=False;preliminary=[];final_system_completed=False
-    phases=getattr(tools,'phase_plan',[('stitch',3),('system',3),('visual',8),('stitch',5),('system',5),('review',5)])
+    review_enabled=getattr(tools,'review_enabled',True)
+    required_nodes=('visual','stitch','system','review') if review_enabled else ('visual','stitch','system')
+    phases=list(enumerate(getattr(tools,'phase_plan',[('stitch',3),('system',3),('visual',8),('stitch',5),('system',5),('review',5)])))
+    phases=[(index,phase) for index,phase in phases if review_enabled or phase[0]!='review']
     final_phase_index=getattr(tools,'final_phase_index',3)
     while True:
-        for index,(node,limit) in enumerate(phases):
+        for index,(node,limit) in phases:
             if hasattr(tools,'call_limit'):limit=tools.call_limit(node,limit,revisited)
             if (not revisited and index==final_phase_index) or (revisited and node=='stitch'):
                 for key in ('stitch','system'):tools.selections[key]=[];tools.selection_versions.pop(key,None)
             state.nodes.pop(node,None)
             state.active_node=node
+            human=tools.human_node(node) if hasattr(tools,'human_node') else None
+            if human is not None:
+                result=human;results.setdefault(node,[]).append(result)
+                target=directory/(str(counter)+'_'+node);target.mkdir(parents=True,exist_ok=False)
+                atomic_json(target/'result.json',result);counter+=1
+                if node=='system':final_system_completed=result['status']=='completed'
+                state.save();continue
             client=client_factory(node)
             result=node_loop(state,tools,client,node,directory/(str(counter)+'_'+node),limit if getattr(tools,'atomic_closeout',False) else max(1,limit-1))
             counter+=1;results.setdefault(node,[]).append(result)
@@ -44,17 +54,25 @@ def orchestrate(state,tools,client_factory,directory):
         if result['status']=='model_error' or (state.nodes.get(node,{}).get('decision',{}).get('actor')=='program' and 'model_error' in state.nodes[node]['decision'].get('reason_codes',[])) or not requests or revisited:break
         request=requests[0];request['status']='investigating';revisited=True;state.save()
         final_system_completed=False
-        phases=getattr(tools,'revisit_plan',[('visual',8),('stitch',5),('system',5),('review',5)])
+        phases=list(enumerate(getattr(tools,'revisit_plan',[('visual',8),('stitch',5),('system',5),('review',5)])))
+        phases=[(index,phase) for index,phase in phases if review_enabled or phase[0]!='review']
         for node in ('visual','stitch','system','review'):state.nodes.pop(node,None)
     for r in state.revisits:
         if r['status']=='investigating':r['status']='investigated'
-    complete=all(n in state.nodes and state.nodes[n]['version']==state.version and state.nodes[n].get('status')=='completed' for n in ('visual','stitch','system','review'))
+    complete=all(n in state.nodes and state.nodes[n]['version']==state.version and state.nodes[n].get('status')=='completed' for n in required_nodes)
     grade=dict(ABC=None,status='awaiting_calibration' if complete else 'upstream_incomplete',mask_version=state.version,
         preferred_systems=tools.selections['system'] if final_system_completed and tools.selection_versions.get('system')==state.version else [],
         unresolved={n:v['uncertainties'] for n,v in state.nodes.items()},meaning='Evidence handoff only; no formal ABC or physical confirmation')
+    if not grade_enabled:grade['status']='disabled_by_user'
     final=dict(nodes=results,workflow_completed=complete,preliminary=preliminary,revisit_executed=revisited,
-        target='reference_guided_whole_chain',grade=grade)
+        target='reference_guided_whole_chain',grade=grade,required_nodes=list(required_nodes),
+        review=dict(status='enabled' if review_enabled else 'disabled',
+            reason='独立LLM争议复核暂时关闭；上游工具校验及回访保留。' if not review_enabled else '本次协议包含独立争议复核。',
+            model_calls=sum(r.get('calls',0) for r in results.get('review',[]))))
     state.save();atomic_json(directory.parent/'workflow.json',final);atomic_json(directory.parent/'grading_input.json',grade)
+    if grade_enabled and hasattr(tools,'finalize_grade'):
+        final['shadow_grade']=tools.finalize_grade(grade,complete)
+        atomic_json(directory.parent/'workflow.json',final)
     return final
 
 

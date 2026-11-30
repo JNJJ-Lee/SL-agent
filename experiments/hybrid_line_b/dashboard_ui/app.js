@@ -6,8 +6,11 @@
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;};
   const statusName={frozen_replay_verified:'冻结前景重跑一致',frozen_replay_different:'冻结前景重跑不同',fit_recorded:'已采集实际拟合',fit_failed:'拟合执行失败',verified:'输入已核验',reused:'复用核验产物',completed:'节点已结束',incomplete:'节点未完成',bounded_stop:'预算内未结束',not_run:'本次未执行',awaiting_calibration:'待校准'};
   const decisionName={selected:'已明确选择',reused:'明确沿用已有选择',deferred:'主动暂缓选择',incomplete:'尚未完成选择'};
+  statusName.disabled='已暂停（本次不执行）';
   const decisionReasons={budget_exhausted:'调用或费用预算已用尽',tool_error:'工具执行失败',model_error:'模型请求或响应失败',evidence_insufficient:'证据不足',no_stitch_needed:'当前结构无需进一步拼接',investigation_complete:'本轮调查已完成',no_supported_candidate:'暂无得到支持的候选',reuse_previous:'沿用此前选择'};
   const tools={investigate_arc:'借其他弧段调查亮峰',investigate_peak:'调查亮峰与弧带',choose_partition:'选择分区或保留',inspect:'查看局部图',measure:'测量支持域',record_claim:'保存判断',stitch:'提出拼接',system:'提出系统',program_proposals:'读取程序候选',select:'保留或弃权',end_node:'结束节点',knowledge:'检索知识',read_evidence:'重新读取证据',apply_region:'修改区域',propose_region:'提出区域',set_active:'退出／恢复结构',split:'拆分结构',restore_version:'撤销修改',revisit:'回访上游'};
+  Object.assign(tools,{measure_colour:'测量真实多波段颜色',compare_systems:'比较完整和删减系统',propose_global_system:'模型补提整体系统',explain_scene:'解释多个源的场景'});
+  statusName.shadow_graded='已按规则评级';
   const ui={run:DATA.runs.find(r=>r.recommended&&r.case==='C104')||DATA.runs.find(r=>r.recommended)||DATA.runs.filter(r=>r.target==='reference_guided_whole_chain'&&r.case==='C104').slice(-1)[0]||DATA.runs.find(r=>r.dataset==='node_workflow'&&r.name==='C104_r2')||DATA.runs[DATA.runs.length-1],view:location.hash==='#backend'?'detail':'canvas',mode:'overview',node:'visual',tabs:{},allImages:new Set(),search:'',maskSubject:'all',maskScope:'local',maskMode:'outline'};
   const date=s=>s?new Date(s).toLocaleString('zh-CN',{hour12:false}):'未记录';
   ui.historyOpen=new Set();
@@ -16,6 +19,7 @@
   function runTime(r){const t=r.timeline;if(!t?.first_at)return '时间未记录';const d=new Date(t.first_at);if(!Number.isFinite(d.getTime()))return '时间未记录';return (t.source==='recorded_operations'?'操作记录 ':'文件时间 ')+d.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' 北京时间';}
   const batchNames={scoped_handoff_retry_20261126:'逐像接口修复 · 最终验证',scoped_handoff_20261126:'逐像接口修复 · 首次运行',closure_batch_v2_20261126:'旧版显式收尾 · 验证',closure_batch_retry_20261126:'旧版显式收尾 · 开发',closure_batch_20261126:'连接失败记录',joint_arc_20261126:'跨弧段调查',arc_deblend_20261126:'早期亮峰分离',node_workflow:'早期完整节点'};
   function button(text,cls,fn){const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;}
+  $('human-edit').onclick=()=>{if(ui.run)window.open('http://127.0.0.1:8769/?run='+encodeURIComponent(ui.run.id),'_blank','noopener');};
   function imageCard(ref){
     const b=button('','image-card',()=>openImage(ref));b.setAttribute('aria-label','放大 '+ref.label);
     const wrap=el('div','image-wrap'),img=el('img');img.src=DATA.images[ref.image_id].src;img.alt=ref.label;img.loading='lazy';
@@ -28,18 +32,24 @@
  visual:['看看哪些亮条值得再放大检查。','旧网络给初始结构，LLM按需查看、测量并提出有版本的区域修订。','原始视图、初始Mask、当前证据','候选结构版本、判断与未决','pipeline/tools.py；pipeline/state.py'],
  stitch:['检查几块亮条是不是同一条被切开的东西。','程序维护精确像素并集；LLM提出竞争同一像归属，不把排名当确认。','当前结构及几何/图像证据','同一像候选与竞争分组','pipeline/tools.py stitch；AtomEngine'],
  system:['想想哪些像可能属于同一个透镜故事。','比较同一像与系统假设、普通星系等竞争解释，允许不选。','结构、像候选、测量和不确定性','系统候选、保留或弃权','pipeline/tools.py system；pipeline/run.py'],
- review:['再找找这个故事哪里可能不对。','复核真实证据与反例；流程允许至多一次有界上游回访，是否发生以记录为准。','上游判断与实际图像/测量','争议、回访请求或保留未决','pipeline/prompts.py review；pipeline/run.py orchestrate'],
+ review:['查看本次是否执行独立争议复核。','当前新运行暂停此LLM节点，上游工具校验与回访保留；旧记录按实际执行显示。','历史运行的判断与证据','历史复核或本次暂停标记','joint_arc/run.py；science_tools.py review_enabled'],
  grade:['把找到的线索整理好，不能随便打分。','保存结构化评级输入；ABC尚未校准，节点结束不等于科学正确。','首选系统、Mask版本、未决问题','grading_input.json；ABC仍待校准','pipeline/run.py orchestrate']};
   function guide(s){const m=moduleInfo[s.id],box=el('section','module-guide');if(!m)return box;
     box.append(el('h3','','所属模块 · '+s.title),el('p','',m[0]));const d=el('details');d.append(el('summary','','作用、原理与数据流'));
     [['作用与专业原理',m[1]],['输入数据',m[2]],['输出结果',m[3]],['技术实现',m[4]],['关联角色与工具',s.kind==='agent'?'同一DeepSeek服务的分节点职责；程序维护状态与工具结果。':'程序节点；本页不执行拟合或网络。'],['执行过程与判断依据',s.summary],['实现与运行状态',(statusName[s.status]||s.status)+'；本页为只读记录浏览，展开不是执行。'],['日志和历史','下方调查过程 / 程序过程保留真实来源、回合与返回；未知或未记录保持缺失。']].forEach(([k,v])=>d.append(el('h3','',k),el('p','',v)));box.append(d);return box;}
   function renderNodeNav(){const nav=$('node-nav');nav.replaceChildren();const query=$('node-search').value.toLowerCase();(ui.run?.stages||[]).forEach(s=>{const matches=s.title.toLowerCase().includes(query)||(s.process||[]).some(e=>(tools[e.operation]||e.operation||'').toLowerCase().includes(query));if(!matches)return;const b=button('',s.id===ui.node?'selected':'',()=>{ui.node=s.id;ui.view='canvas';closeSidebar();render();$('investigation-canvas').focusNode(s.id);});b.append(el('span','',s.title),el('small','',(statusName[s.status]||s.status)+(($('investigation-canvas').getExpanded?.()||[]).includes(s.id)?' · 分支已展开':'')));nav.append(b);});}
+  function gradeBrief(run){
+    const view=run.stages?.find(s=>s.id==='grade')?.grade_display;if(!view)return '';
+    const expert=view.official_grade?.status==='loaded'?view.official_grade.grade:'未载入';
+    const ours=({mixed:'候选等级不同',insufficient:'证据不足',not_graded:'未评级'}[view.shadow_grade]||view.shadow_grade||'未评级');
+    return '专家 '+expert+' · B线 '+ours;
+  }
   function renderSidebar(){
     const nav=$('run-list');nav.replaceChildren();
     nav.append(el('p','reading-note','先看“建议先看”的本轮记录。调试历史按时间从新到旧；时间统一为北京时间。“文件时间”不是精确运行起止。'));
-    const groups=new Map();DATA.runs.forEach(r=>{if(ui.search&&!(`${r.case} ${r.name} ${r.protocol}`).toLowerCase().includes(ui.search.toLowerCase()))return;if(!groups.has(r.case))groups.set(r.case,[]);groups.get(r.case).push(r);});
+    const groups=new Map();DATA.runs.forEach(r=>{if(ui.search&&!(`${r.case} ${r.name} ${r.protocol} ${r.original_name||''}`).toLowerCase().includes(ui.search.toLowerCase()))return;const key=r.original_name||r.case;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
     const runButton=r=>{const b=button('',`run-button ${ui.run?.id===r.id?'active':''}`,()=>{ui.run=r;ui.mode='overview';closeDrawer();ui.maskSubject='all';ui.allImages.clear();document.body.classList.remove('sidebar-open');render();});
-      b.setAttribute('aria-label','打开运行 '+r.dataset+' '+r.name);b.title=r.timeline?.note||'时间未记录';const text=el('div');text.append(el('span','',(r.recommended?'建议先看 · ':'调试历史 · ')+r.name.split('_').slice(1).join('_')),el('div','run-meta',runTime(r)),el('div','run-meta',batchNames[r.dataset]||r.dataset),el('div','run-meta',r.workflow_completed?'节点已结束；不代表科学正确':'未完整结束；保留真实中断'));b.append(text,el('span','run-dot'));return b;};
+      b.setAttribute('aria-label','打开运行 '+r.dataset+' '+r.name);b.title=r.timeline?.note||'时间未记录';const text=el('div');text.append(el('span','',(r.recommended?'建议先看 · ':'调试历史 · ')+r.name.split('_').slice(1).join('_')),el('div','run-meta',runTime(r)),el('div','run-meta',batchNames[r.dataset]||r.dataset),el('div','run-meta',r.workflow_completed?'节点已结束；不代表科学正确':'未完整结束；保留真实中断'));if(gradeBrief(r))text.append(el('div','run-meta',gradeBrief(r)));b.append(text,el('span','run-dot'));return b;};
     const ordered=[...groups].sort(([a],[b])=>['C104','C030','C048','C250','C006'].indexOf(a)-['C104','C030','C048','C250','C006'].indexOf(b));
     const older=el('details','run-history');older.append(el('summary','','其他历史样本'));
     ordered.forEach(([caseId,runs])=>{const group=el('div','sample-group');group.append(el('div','sample-heading',caseId));
@@ -52,9 +62,9 @@
     document.body.classList.toggle('canvas-shell',ui.view==='canvas');
     const route=ui.view==='canvas'?'#canvas':'#backend';if(location.hash!==route)location.hash=route;
     syncSidebar();renderSidebar();renderNodeNav();const r=ui.run;if(!r){$('run-title').textContent='暂无运行记录';$('content').replaceChildren(el('p','no-data','完成一次实验后，批准同步即可在这里浏览。'));return;}
-    $('canvas-sample-title').textContent=r.case+' · '+(r.recommended?'推荐结果':'历史调试')+'（'+r.name.split('_').slice(1).join('_')+'）';
+    $('canvas-sample-title').textContent=r.case+' · '+(r.target==='human_guidance'?'人工辅助版本':r.recommended?'推荐结果':'历史调试')+'（'+r.name.split('_').slice(1).join('_')+'）';
     $('canvas-sample-meta').textContent=runTime(r)+' · '+(batchNames[r.dataset]||r.dataset)+' · '+(r.reading_guide?r.reading_guide.result+' '+r.reading_guide.problem:'原生300 × 300 · Mask V'+String(r.version).padStart(4,'0'));
-    $('run-title').textContent=r.case+' / '+r.name.split('_').slice(1).join('_');$('run-state').textContent=r.workflow_completed?'本次调查节点已结束':'未完整结束 · 请查看调用记录';
+    $('run-title').textContent=(r.target==='human_guidance'?'人工辅助 · ':'')+(r.original_name||r.case)+' / '+r.name.split('_').slice(1).join('_');$('run-state').textContent=(r.workflow_completed?'本次调查节点已结束':'未完整结束 · 请查看调用记录')+(gradeBrief(r)?' · '+gradeBrief(r):'');
     $('run-subtitle').textContent='实跑协议 '+r.protocol.slice(0,12)+' · '+(r.sealed?'预测已封存':'未封存记录')+' · 原生300 × 300像素';
     $('metrics').replaceChildren();[['7','流程节点'],[number(r.stats.calls),'模型调用'],['V'+String(r.version).padStart(4,'0'),'当前Mask'],['¥'+number(r.stats.cost_rmb,2),'本次估算费用']].forEach(([v,k])=>{const m=el('div','metric');m.append(el('strong','',v),el('span','',k));$('metrics').append(m);});
     $('canvas-section').hidden=ui.view!=='canvas';$('detail-section').hidden=ui.view==='canvas';$('content').hidden=ui.view==='canvas';
@@ -78,7 +88,7 @@
   function renderOverview(target){
     const grid=el('div','overview-summary'),result=el('section','panel'),next=el('section','panel');
     result.append(el('h3','','本次留下了什么'));const stitches=ui.run.stages.find(s=>s.id==='stitch');const count=stitches.rounds.reduce((n,r)=>n+r.actions.filter(a=>a.name==='stitch'&&a.result?.status!=='rejected').length,0);
-    result.append(el('p','',`Mask版本为V${String(ui.run.version).padStart(4,'0')}；${ui.run.version===0?'保留旧识别像素，未发生区域修改。':'存在区域修改，请展开结构识别查看版本。'}实际提交${count}个拼接提案，保留${ui.run.selected.length}个首选系统；正式ABC尚未产生。`));
+    result.append(el('p','',ui.run.version==null?'没有保存结构状态；请查看实际完成情况与错误记录。':`Mask版本为V${String(ui.run.version).padStart(4,'0')}；${ui.run.version===0?'保留旧识别像素，未发生区域修改。':'存在区域修改，请展开结构识别查看版本。'}实际提交${count}个拼接提案，保留${ui.run.selected.length}个首选系统；正式ABC尚未产生。`));
     if(ui.run.target==='local_deblend_only')result.append(el('p','note','本次是亮峰局部分离实验：7例完成调查，全部保留原Mask，尚未解决C104混合亮斑。可在“结构识别 → 调查过程”查看Q分区图；人工对照页另列未采用方案。后续拼接/组合只有程序重建，没有本批LLM科学选择。'));
     if(ui.run.target==='reference_guided_whole_chain')result.append(el('p','note','本批：先提出初步拼接/系统假设，再借其他弧段调查待查结构，随后更新拼接/组合并复核。展开各节点调查过程查看初步和最终回合；参照同源性未确认，完成不等于准确。'));
     if(ui.run.case_note)result.append(el('p','note',ui.run.case_note));
@@ -118,12 +128,33 @@
       if(result.reason){const why=el('details','raw');why.append(el('summary','',result.actor==='program'?'查看程序保存的中断说明':'查看模型保存的选择理由'),el('p','',result.reason));box.append(why);}box.append(el('p','note',`${result.source==='node_decision'?'此处读取当前版本的显式节点决定':'此处只读已接受的select操作'}；最后记录阶段：${result.phase_directories.join('、')||'未执行'}。保留不等于物理确认。`));panel.append(box);}
     const tab=ui.tabs[s.id]||'images',tabs=el('div','node-tabs');[['images','图像'],['rounds','调查过程'],['process','程序过程'],['judgements','判断与未决']].forEach(([id,label])=>tabs.append(button(label,tab===id?'active':'',()=>{ui.tabs[s.id]=id;if(ui.view==='canvas')openDrawer(s.id);else render();})));panel.append(tabs);
     if(tab==='images'){
+      if(s.scene_explanations?.length){const scene=el('section','fit-step');scene.append(el('h3','','同一前景下的场景解释'));s.scene_explanations.forEach(r=>scene.append(el('p','',(r.systems||[]).join(' + ')+'：'+r.reason+'；不同源平面未获确认。')));panel.append(scene);}
       panel.append(el('p','node-description',s.summary.length>180?s.summary.slice(0,180)+'…':s.summary));
       if(s.summary.length>180)panel.append(button('查看完整判断 →','inline-link',()=>{ui.tabs[s.id]='judgements';render();}));
       if(s.mask_inspector)panel.append(maskInspector(s.mask_inspector));
       if(s.images.length){const gallery=el('div','gallery');const shown=ui.allImages.has(s.id)?s.images:s.images.slice(0,3);shown.forEach(im=>gallery.append(imageCard(im)));panel.append(gallery);if(s.images.length>3){const actions=el('div','gallery-actions');actions.append(button(ui.allImages.has(s.id)?'收起图像':`查看全部 ${s.images.length} 张图像`,'quiet-button',()=>{ui.allImages.has(s.id)?ui.allImages.delete(s.id):ui.allImages.add(s.id);render();}));panel.append(actions);}}
-      else {const empty=el('div','empty-state');empty.append(el('strong','',s.id==='grade'?'当前没有正式ABC':'本节点没有新增图像'),el('p','',s.id==='grade'?'这里保存证据综合和未决问题，等待评级规则校准。':'图像缺失不会用其他节点的图冒充。可查看调查过程或判断记录。'));panel.append(empty);}
-      if(s.id==='grade'&&s.grade){panel.append(el('p','note','首选系统：'+(s.grade.preferred_systems.length?s.grade.preferred_systems.join('、'):'没有保留的非空方案')+'。评级输入状态：'+s.grade.status));}
+      else {const empty=el('div','empty-state');empty.append(el('strong','',s.id==='grade'?'评级结果与证据解释':'本节点没有新增图像'),el('p','',s.id==='grade'?'下方分别显示专家目录参考和B线结果；规则回放仍待独立校准。':'图像缺失不会用其他节点的图冒充。可查看调查过程或判断记录。'));panel.append(empty);}
+      if(s.id==='grade'){
+        if(s.grade){panel.append(el('p','note','首选系统：'+(s.grade.preferred_systems.length?s.grade.preferred_systems.join('、'):'没有保留的非空方案')+'。证据输入状态：'+s.grade.status));}
+        const view=s.grade_display,box=el('section','grade-dual-card');
+        if(view){const official=view.official_grade||{},ours=view.shadow_grade||'not_graded';
+          box.append(el('h3','','两套评级并列显示'));
+          const table=el('div','grade-pair');
+          const officialCell=el('div','grade-cell official'),shadowCell=el('div','grade-cell shadow');
+          officialCell.append(el('span','grade-label','正式/专家等级'),el('strong','grade-value',official.status==='loaded'?official.grade:'未载入'),el('small','',official.status==='loaded'?'专家目录参考；预测封存后读取':'当前输入未绑定正式等级'));
+          const gradeName=g=>({mixed:'候选等级不同',insufficient:'证据不足',not_graded:'未评级'}[g]||g);
+          shadowCell.append(el('span','grade-label','B线独立评级'),el('strong','grade-value',gradeName(ours)),el('small','',s.shadow_grade?.reason||'尚未生成B线评级'));
+          table.append(officialCell,shadowCell);
+          box.append(table,el('p','note',s.shadow_grade?.post_run_correction?'使用本轮真实LLM选择；评级在运行后按实际前景成功状态重新核验，未重新选择H，尚未独立校准。':s.shadow_grade?.same_run?'两套结果互不覆盖。本轮LLM已选H直接进入真实像素测量和已有规则评级；尚未独立校准。':'两套结果互不覆盖。B线按当前已选H的像素回放已有规则，尚未独立校准；并非新的LLM选择结果。'));
+          box.append(el('p','note','对照：'+({agree:'一致',disagree:'不同',unknown:'暂不可比较'}[view.comparison]||'暂不可比较')));
+          const rawBands=s.shadow_grade?.raw_band_availability?.raw_flux_bands;
+          if(rawBands)box.append(el('p','note','原始FITS波段：'+Object.keys(rawBands).join(' / ')+'；这份旧B线运行只消费VIS，逐结构颜色尚未测量。'));
+          if(s.shadow_grade?.same_run||s.shadow_grade?.post_run_correction){const bands=s.shadow_grade.raw_band_availability?.bands||{};box.append(el('p','note','本轮真实波段：'+Object.entries(bands).map(([b,v])=>b+' '+(v.status==='available'?'可用':v.reason||'不可用')).join(' / ')+'。逐H颜色测量状态保存在各H规则证据中。'));}
+          (s.shadow_grade?.per_hypothesis||[]).forEach(h=>{const detail=el('details','raw'),blocks={no_independent_model_positive_support:'没有独立传统前景扣除对照的正支持',no_measured_high_confidence_corroboration:'高置信度实测佐证不足',no_lens_specific_geometry_anchor:'缺少透镜特异几何锚点',strong_same_source_colour_conflict:'该同源假设存在可靠颜色冲突'};detail.append(el('summary','',h.system_id+' · '+gradeName(h.grade)),el('p','',({A:'已有规则给出高确信透镜解释；仍是未校准回放。',B:'该H有透镜形态支持，但高确信证据链未齐。',C:'该H仍属可能透镜，解释或测量区分力不足。',X:'这个H未获透镜支持；不表示整个样本已被排除。'}[h.grade]||'证据不足。')),el('p','note','原规则理由：'+h.rationale));if(h.primary_A_blocks?.length)detail.append(el('p','note','已有规则记录的限制：'+h.primary_A_blocks.map(k=>blocks[k]||k).join('、')));if(h.evidence_uri){const link=el('a','','完整规则条件、知识来源与真实测量');link.href=h.evidence_uri;link.target='_blank';detail.append(link);}box.append(detail);});
+          if(s.shadow_grade?.missing_evidence?.length)box.append(el('p','note','尚缺：'+s.shadow_grade.missing_evidence.join('、')));
+        }else box.append(el('h3','','评级尚未生成'),el('p','note','正式等级未载入；B线独立评级尚未运行。'));
+        panel.append(box);
+      }
       panel.append(el('p','note','点击图片可放大、缩小或按100%查看。图上的像素与标记来自真实产物；“模型实际输入”表示该PNG确实出现在请求中。'));
     }else if(tab==='process'){
       panel.append(el('p','note','按原始记录整理。未记录的步骤不会用最终图推断；本页生成不代表重跑。'));

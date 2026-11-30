@@ -13,6 +13,7 @@ from .process_records import project_stage
 from .reading_guide import annotate,foreground_story,RECOMMENDED,CLOSURE_ROOT,CLOSURE_ROOTS,CLOSURE_RECOMMENDED
 from .selection_view import summarize as selection_summary
 from .run_timeline import run_timeline
+from .shadow_grading import display_payload
 import numpy as np
 from expert_agent.core.llm_client import atomic_json
 
@@ -46,14 +47,26 @@ def require_approved(lane,release):
 
 
 class Images:
-    def __init__(self,lane):self.lane=Path(lane).resolve();self.values={}
+    def __init__(self,lane,asset_dir=None):
+        self.lane=Path(lane).resolve();self.values={}
+        self.asset_dir=Path(asset_dir).resolve() if asset_dir is not None else None
+        if self.asset_dir is not None:
+            if not self.asset_dir.is_relative_to(self.lane):raise ValueError('Dashboard assets must stay in B workspace')
+            self.asset_dir.mkdir(parents=True,exist_ok=True)
     def add(self,raw,label,seen=False,caption=''):
         if not raw.startswith(b'\x89PNG\r\n\x1a\n'):raise ValueError('Only actual PNG observations supported')
         key=sha(raw)
         if key not in self.values:
             with Image.open(io.BytesIO(raw)) as image:
                 size=image.size;image.verify()
-            self.values[key]={'src':'data:image/png;base64,'+base64.b64encode(raw).decode(),
+            if self.asset_dir is None:
+                src='data:image/png;base64,'+base64.b64encode(raw).decode()
+            else:
+                path=self.asset_dir/(key+'.png')
+                if not path.is_file() or sha(path.read_bytes())!=key:
+                    temporary=path.with_suffix('.png.tmp');temporary.write_bytes(raw);temporary.replace(path)
+                src=path.relative_to(self.lane).as_posix()
+            self.values[key]={'src':src,
                               'width':size[0],'height':size[1]}
         return {'image_id':key,'label':label,'seen_by_model':seen,'caption':caption}
     def file(self,path,label,seen=False,caption=''):
@@ -135,6 +148,9 @@ def _stage(node,run,state,store):
     saved=state.get('nodes',{}).get(node,{})
     rounds=_rounds(run,node,store,state)
     status=saved.get('status') or ('bounded_stop' if rounds else 'not_run')
+    policy=read(run/'workflow.json',{}).get('review',{}) if node=='review' else {}
+    if policy.get('status')=='disabled' and not rounds:
+        status='disabled';saved={'reason':policy['reason']}
     images=unique_images([im for r in rounds for im in r['images']])
     # These exact-union pictures were produced by the algorithms, but were not sent
     # by NodeTools. Never label them as images the LLM consumed.
@@ -204,10 +220,15 @@ def foreground_views(bundle,store):
     return result
 
 
-def collect_data(lane):
-    lane=Path(lane).resolve();store=Images(lane);runs=[];roots={};totals={}
-    base=lane/'outputs/hybrid_line_b'
-    for state_path in sorted(base.glob('**/runs/*/state.json')) if base.exists() else []:
+def collect_data(lane,dataset=None,*,asset_dir=None):
+    lane=Path(lane).resolve();store=Images(lane,asset_dir);runs=[];roots={};totals={}
+    base=lane/'outputs/hybrid_line_b';report_root=Path(dataset).resolve() if dataset is not None else None
+    if dataset is not None:
+        dataset=Path(dataset).resolve()
+        if not dataset.is_relative_to(lane):raise ValueError('Run report must stay in B workspace')
+        base=dataset.parent;paths=dataset.glob('runs/*/state.json')
+    else:paths=base.glob('*/runs/*/state.json') if base.exists() else []
+    for state_path in sorted(paths):
         state=read(state_path,{})
         if not {'version','active','relations'}<=set(state):continue
         run=state_path.parent;root=run.parent.parent
@@ -230,14 +251,14 @@ def collect_data(lane):
         inputs=[];foreground=[]
         for entry in bundle.get('images',[]):
             kind=entry['image_type']
-            if kind not in ('VIS','RMS','foreground','residual') or entry.get('status')!='available':continue
+            if kind not in ('VIS','RMS','foreground','residual','multiband_rgb') or entry.get('status')!='available':continue
             path=Path(entry['png_path']).resolve()
             if not path.is_relative_to(lane):raise ValueError('Input PNG must be inside B lane')
             raw=Path(path).read_bytes()
             if sha(raw)!=entry['sha256']:raise ValueError('Input image changed: '+kind)
-            image=store.file(path,{'VIS':'原始VIS','RMS':'观测RMS','foreground':'传统前景模型','residual':'传统扣光残差'}[kind],False,
+            image=store.file(path,{'VIS':'原始VIS','RMS':'观测RMS','foreground':'传统前景模型','residual':'传统扣光残差','multiband_rgb':'真实多波段RGB · H/J/VIS'}[kind],False,
                              '已核验缓存 · '+str(entry.get('metadata',{}).get('stretch','')))
-            (inputs if kind in ('VIS','RMS') else foreground).append(image)
+            (inputs if kind in ('VIS','RMS','multiband_rgb') else foreground).append(image)
         stages=[{'id':'input','title':TITLES['input'],'status':'verified' if inputs else 'not_run','kind':'program',
                  'summary':'原始300×300 VIS_FLUX / VIS_RMS；原生像素坐标与输入哈希核验。','images':inputs,'rounds':[], 'uncertainties':[],'claims':[]},
                 {'id':'foreground','title':TITLES['foreground'],'status':'reused' if foreground else 'not_run','kind':'program',
@@ -245,6 +266,7 @@ def collect_data(lane):
                  'images':foreground,'rounds':[],'uncertainties':[],'claims':[]}]
         stages[1]['images']=foreground_views(bundle,store)+stages[1]['images']
         stages.extend(_stage(node,run,state,store) for node in ('visual','stitch','system','review'))
+        next(s for s in stages if s['id']=='system')['scene_explanations']=read(run/'scene_explanations.json',[])
         study_root=base/'global_consensus_20261128_final'
         study=read(study_root/'results.json',{}).get('cases',{}).get(case)
         if study and study['input_sha256']==original.get('bundle_sha256'):
@@ -288,7 +310,8 @@ def collect_data(lane):
                 context=bundle['private_context']
                 with np.load(context['path'],allow_pickle=False) as z:flux=z['data'].copy();center=z['center'].copy()
                 from .mask_views import render_views
-                rendered=render_views(flux,masks,sorted(masks),center)
+                rendered=render_views(flux,masks,sorted(masks),center,
+                    include_structures=False,scopes=('local',),modes=('outline',))
                 stream=io.BytesIO();rendered['all']['local']['outline'].save(stream,format='PNG')
                 history.append(store.add(stream.getvalue(),archive.stem+' · 全部子结构（含退出项）',False,
                     '历史精确支持；包含未激活子结构，不等同当前透镜候选。当前激活：'+', '.join(state['active'])))
@@ -300,14 +323,46 @@ def collect_data(lane):
                     ids=sorted({sid for group in row['groups'] for sid in group})
                     if not set(ids)<=set(state['active']):continue
                     from .mask_views import render_views
-                    selected=render_views(flux,masks,ids,center)['all']['local']['outline']
+                    selected=render_views(flux,masks,ids,center,
+                        include_structures=False,scopes=('local',),modes=('outline',))['all']['local']['outline']
                     stream=io.BytesIO();selected.save(stream,format='PNG')
                     row['image']=store.add(stream.getvalue(),f'保留方案{i} · '+row['label'],False,
                         f"V{state['version']:04d} · 按当前版本已保存选择重绘，模型当时未见；不是新增选择或质量确认")
         grade=read(run/'grading_input.json')
-        stages.append({'id':'grade','title':TITLES['grade'],'status':'awaiting_calibration' if grade else 'not_run','kind':'program',
-            'summary':'已保存证据综合输入。ABC尚未校准，当前没有正式评级。' if grade else '本次未形成评级输入。',
-            'images':[],'rounds':[],'claims':[],'uncertainties':[], 'grade':grade})
+        rule_root=base/'rule_grade2_20261128'
+        shadow_path=rule_root/root.name/(name+'.json')
+        if (run/'shadow_grade.json').exists():
+            shadow_path=run/'shadow_grade.json';rule_root=root
+        shadow=read(shadow_path)
+        correction=read(root/'grading_corrections.json',{}).get(name)
+        evidence_base=run if shadow and shadow.get('same_run') else rule_root
+        if correction:
+            corrected=Path(correction['path']).resolve()
+            if not corrected.is_relative_to(lane) or sha(corrected.read_bytes())!=correction['sha256']:raise ValueError('Grading correction changed')
+            shadow=read(corrected);evidence_base=corrected.parent
+        if shadow:
+            if shadow.get('input_bundle_sha256')!=original.get('bundle_sha256') or shadow.get('mask_version')!=state['version']:
+                raise ValueError('Shadow rule result input/version mismatch')
+            reference=read(rule_root/'reference_grades.json',{}).get(case,{})
+            if reference.get('input_bundle_sha256')==original.get('bundle_sha256'):
+                if reference.get('program_sample_id',reference.get('object_id'))!=bundle.get('sample_id') or sha(Path(reference['source']).read_bytes())!=reference['source_sha256'] or ('raw_fits_sha256' in reference and reference['raw_fits_sha256']!=original.get('raw_fits_sha256')):
+                    raise ValueError('Expert catalogue reference identity/hash mismatch')
+                shadow['official_grade']=reference
+            shadow['raw_band_availability']=read(rule_root/'raw_band_audit.json',{}).get(case,{})
+            for h in shadow.get('per_hypothesis',[]):
+                target=evidence_base/h['evidence_file']
+                if h.get('evidence_sha256') and sha(target.read_bytes())!=h['evidence_sha256']:raise ValueError('Current grading evidence changed')
+                h['evidence_uri']=target.as_uri()
+            if shadow.get('same_run') or shadow.get('post_run_correction'):
+                shadow['raw_band_availability']=read(run/'colour/band_audit.json',{})
+        stages.append({'id':'grade','title':TITLES['grade'],
+            'status':'shadow_graded' if shadow else ('awaiting_calibration' if grade else 'not_run'),'kind':'program',
+            'summary':('已生成B线独立shadow评级；正式等级与B线评级分开显示。' if shadow else
+                       ('已保存证据综合输入。正式ABC尚未校准。' if grade else '本次未形成评级输入。')),
+            'images':[],'rounds':[],'claims':[],'uncertainties':[], 'grade':grade,
+            'shadow_grade':shadow,
+            'official_grade':shadow.get('official_grade',{'status':'not_loaded'}) if shadow else {'status':'not_loaded'},
+            'grade_display':display_payload(shadow) if shadow else None})
         for stage in stages:stage.setdefault('poster',next(iter(stage['images']),None))
         for stage in stages:stage['process']=project_stage(stage)
         fg_capture=run/'program/foreground/foreground_process.json'
@@ -334,6 +389,11 @@ def collect_data(lane):
                 raise ValueError('Foreground process arrays changed')
             stages[1]['status']='fit_recorded' if captured['status']=='completed' else 'fit_failed'
             stages[1]['summary']='本轮显式执行传统前景拟合，采集状态：'+captured['status']+'；数值成功不代表扣光科学质量已确认。优化器未覆盖的内部更新仍未记录。'
+            if binding.get('human_guidance') and not original.get('fresh_foreground'):
+                stages[1]['status']='reused'
+                stages[1]['summary']='人工版本复用同一FITS已绑定的前景模型与残差，本次未重新拟合。下列候选记录来自原版本，仅供对照。'
+                stages[1]['foreground_story']['is_reused_audit']=True
+                stages[1]['foreground_story']['explanation']='继承原版本已采集的前景拟合记录；不是本次人工重算重新拟合或新增观测。'
             if replay:
                 stages[1]['status']='frozen_replay_verified' if all(proof['comparisons'][k]['exact'] for k in ('data','rms','model','residual')) else 'frozen_replay_different'
                 stages[1]['summary']='原LLM实验复用旧缓存；本页另附后补冷启动验证：按11月14日冻结前景配置重新读取原始FITS计算，模型与残差'+('逐像素相同。' if stages[1]['status']=='frozen_replay_verified' else '与缓存不同。')+'这是新核验，不是旧运行当时的历史；重现不等于科学质量已合格。'
@@ -413,16 +473,39 @@ def collect_data(lane):
                           'C030':'推荐r4：跨弧段参照有137/97像素，两次几何达到工具门槛；Mask未变，无人工像素参考。',
                           'C048':'参照有61像素，但待查点处于参照轨迹外推区；Mask未变，保留3个竞争系统。',
                           'C250':'推荐r4：小结构参照仍不稳定/外推；未强制分离，Mask未变，保留4个竞争系统。',
-                          'C006':'推荐r3：借S5/S6得到63参照像素，仍为外推；Mask未变，7个系统备选尚缺区分力。'}.get(case,'')) if dataset['summary'].get('target')=='reference_guided_whole_chain' else '',
+                          'C006':'推荐r3：借S5/S6得到63参照像素，仍为外推；Mask未变，7个系统备选尚缺区分力。'}.get(case,'')) if dataset['summary'].get('target')=='reference_guided_whole_chain' else stats.get('file',''),
+            'original_name':stats.get('file',''),
             'target':dataset['summary'].get('target','node_workflow'),
             'dataset':root.relative_to(base).as_posix(),'protocol':read(run/'executed_protocol.json',{}).get('revision',stats.get('protocol',{}).get('revision','initial_unlabelled')),
-            'stats':stats.get('statistics',{}),'version':state['version'],'workflow_completed':stats.get('workflow_completed',False),
+            'stats':stats.get('statistics',dict(calls=stats.get('model_calls',0),cost_rmb=stats.get('estimated_RMB',0)) if stats.get('human_assisted') else {}),'version':state['version'],'workflow_completed':stats.get('workflow_completed',False),
             'stages':stages,'reference':{'images':reference,'evaluation':evaluated,'controls':controls},
-            'warning':'各修订协议不同；r1/r2不代表同条件重复。节点结束不等于科学正确。',
+            'warning':('人工辅助版本：采用用户修订的像素或关系；原自动结果保留，不计入自动准确率。' if stats.get('human_assisted') else '')+'各修订协议不同；r1/r2不代表同条件重复。节点结束不等于科学正确。',
             'revisits':state.get('revisits',[]),'selected':grade.get('preferred_systems',[]) if grade else [],
             'runtime_sources':{p.replace('\\','/'):h for p,h in read(run/'executed_sources.json',{}).items()},'sealed':(root/'predictions_sealed.json').is_file()})
+    # Manual batches may have no state (no detections, preparation failure or
+    # unstarted inputs). Keep those outcomes without inventing scientific work.
+    batch_roots=[report_root] if report_root is not None else list(base.glob('*/'))
+    for root in batch_roots:
+        summary=read(root/'summary.json',{})
+        if not isinstance(summary,dict) or summary.get('target')!='manual_fits_batch':continue
+        rows={r['run']:r for r in summary.get('runs',[])}
+        for index,item in enumerate(read(root/'protocol.json',{}).get('inputs',[]),1):
+            name=f'C{index:03d}_r1';identity=root.relative_to(base).as_posix()+'::'+name
+            if any(r['id']==identity for r in runs):continue
+            row=rows.get(name,{});status=row.get('status','not_started')
+            label={'no_structure':'未检出结构','failed':'失败','not_started':'尚未运行','incomplete':'未完成'}.get(status,status)
+            original=item.get('original_name',row.get('file',Path(item.get('path','')).name))
+            runs.append(dict(id=identity,name=name,case=name.split('_')[0],original_name=original,
+                case_note=original+' · '+label+' '+row.get('error',''),target='manual_fits_batch',
+                dataset=root.relative_to(base).as_posix(),protocol='manual_fits_batch',stats={},version=None,
+                workflow_completed=False,stages=[dict(id=node,title=title,status='not_run',kind='program',
+                    summary=label+'；无该节点执行记录。',images=[],rounds=[],process=[],claims=[],uncertainties=[])
+                    for node,title in TITLES.items()],reference=dict(images=[],evaluation=[],controls=[]),
+                warning=label,revisits=[],selected=[],runtime_sources={},sealed=(root/'predictions_sealed.json').is_file(),
+                outcome=status))
     for dataset in roots.values():
-        for key,value in dataset['summary'].get('total',{}).items():
+        total=dataset['summary'].get('total',{})
+        for key,value in (total.items() if isinstance(total,dict) else []):
             if isinstance(value,(int,float)):totals[key]=totals.get(key,0)+value
     annotate(runs)
     return {'schema':'b_dashboard_v1','runs':runs,'images':store.values,'totals':totals,
@@ -434,7 +517,11 @@ def render_html(data,release):
     payload=json.dumps({'data':data,'release':release},ensure_ascii=False,allow_nan=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     javascript=(UI/'canvas.js').read_text(encoding='utf8')+'\n'+(UI/'app.js').read_text(encoding='utf8')
     css=(UI/'style.css').read_text(encoding='utf8')+'\n'+(UI/'glass.css').read_text(encoding='utf8')
-    return (UI/'index.html').read_text(encoding='utf8').replace('/* INLINE_CSS */',css).replace('/* INLINE_JS */',javascript).replace('DASHBOARD_JSON',payload)
+    import os
+    page=(UI/'index.html').read_text(encoding='utf8').replace('/* INLINE_CSS */',css).replace('/* INLINE_JS */',javascript).replace('DASHBOARD_JSON',payload)
+    port=int(os.environ.get('LENSAGENT_HUMAN_UI_PORT','8769'))
+    page=page.replace('http://127.0.0.1:8769','http://127.0.0.1:'+str(port))
+    return page.replace('http://127.0.0.1:8768','http://127.0.0.1:'+str(int(os.environ.get('LENSAGENT_IMPORT_UI_PORT','8768'))))
 
 
 def publish(lane,approve=False):
@@ -444,15 +531,22 @@ def publish(lane,approve=False):
     current=fingerprint(lane)
     if approve:release={**current,'approved_at':datetime.now(timezone.utc).isoformat(),
                         'meaning':'批准同步展示源码；不代表旧结果重跑或科学验收'}
-    data=collect_data(lane);html=render_html(data,release)
+    # Keep large historical pages below browser string limits. Per-case
+    # collect_data calls still embed their images for standalone reports.
+    data=collect_data(lane,asset_dir=out/'assets');html=render_html(data,release)
     for p in (out/'index.html',lane/OUTPUT):
-        temporary=p.with_suffix('.html.tmp');temporary.write_text(html,encoding='utf8');temporary.replace(p)
+        if p.parent==out:
+            local={**data,'images':{key:{**value,'src':'assets/'+Path(value['src']).name} for key,value in data['images'].items()}}
+            page=render_html(local,release)
+        else:page=html
+        temporary=p.with_suffix('.html.tmp');temporary.write_text(page,encoding='utf8');temporary.replace(p)
     for path,target in ((out/'backend.html','index.html'),(lane/'B线详细后端.html',OUTPUT)):
         redirect='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta http-equiv="refresh" content="0;url='+target+'#backend"><title>LensAgent · 详细后端</title><body style="background:#0c0f15;color:#dfe7f5;font-family:system-ui"><a style="color:inherit" href="'+target+'#backend">进入详细后端</a></body></html>'
         temporary=path.with_suffix('.html.tmp');temporary.write_text(redirect,encoding='utf8');temporary.replace(path)
     if approve:atomic_json(out/'approved_view.json',release)
     result={'status':'updated','entry':str(lane/OUTPUT),'fingerprint':release['fingerprint'],
-            'runs':len(data['runs']),'unique_images':len(data['images']),'bytes':len(html.encode()),'api_calls':0}
+            'runs':len(data['runs']),'unique_images':len(data['images']),'bytes':len(html.encode()),
+            'image_storage':'local_content_addressed_png','api_calls':0}
     atomic_json(out/'records_index.json',{'schema':'b_process_index_v1','generated_at':data['generated_at'],
         'runs':[dict(id=r['id'],protocol=r['protocol'],sealed=r['sealed'],stages=[dict(id=s['id'],status=s['status'],process=s['process']) for s in r['stages']]) for r in data['runs']]})
     atomic_json(out/'build.json',result);return result

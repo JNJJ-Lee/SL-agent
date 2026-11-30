@@ -25,9 +25,9 @@ def sources(lane):
         'src/expert_agent/core/llm_client.py','scripts/infer_system_proposals_20261102.py',
         'src/expert_agent/vision/grouping_learning.py','src/expert_agent/vision/system_proposal_learning.py',
         'src/expert_agent/vision/group_relation_measurements.py',
-        'outputs/grouping_learning_20261102/run01/models.json',
-        'outputs/system_proposal_learning_20261102/run01/model_all_final.json',
-        'outputs/system_proposal_learning_20261102/run01/runtime_numeric_binding.json')]
+        'src/expert_agent/models/hybrid_b/models.json',
+        'src/expert_agent/models/hybrid_b/model_all_final.json',
+        'src/expert_agent/models/hybrid_b/runtime_numeric_binding.json')]
     files += list((lane/'src/expert_agent/autonomous_visual').glob('*.py'))
     return {str(p.relative_to(lane)):file_sha(p) for p in files}
 

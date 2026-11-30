@@ -1293,8 +1293,8 @@ class ExpertAssessmentAgent(BaseAgent):
             shadow_blocking_reasons.append("signal_not_credible")
         if not shadow_anchor_types:
             shadow_blocking_reasons.append("no_A_strength_lens_specific_anchor")
-        if not comparison_support:
-            shadow_blocking_reasons.append("no_independent_model_positive_support")
+        # B-line policy (2026-11-29): a second foreground fit is optional
+        # diagnostic evidence, not a prerequisite for an A judgement.
         if model_conflict:
             shadow_blocking_reasons.append("signed_foreground_model_conflict")
         if equally_strong_alternative:
@@ -1430,7 +1430,6 @@ class ExpertAssessmentAgent(BaseAgent):
         exceptional_isolated_arc = bool(
             signal_credible
             and exceptional_isolated_arc_ids
-            and comparison_support
             and not model_conflict
             and not colour_caps_A
             and not equally_strong_alternative
@@ -1487,6 +1486,8 @@ class ExpertAssessmentAgent(BaseAgent):
         )
         geometry_boundary_shadow = {
             "policy": "operative_Q1_A_high_confidence_boundary",
+            "foreground_comparison_required_for_A": False,
+            "foreground_comparison_positive_support": comparison_support,
             "a_eligible": shadow_a_eligible,
             "a_high_confidence": a_high_confidence,
             "legacy_geometry_only_A_compatibility": self.config.legacy_geometry_only_A_compatibility,
@@ -1579,7 +1580,7 @@ class ExpertAssessmentAgent(BaseAgent):
             vote_category = "insufficient_for_grading"
             categories: tuple[str, ...] = ()
             rationale = "Unresolved signed foreground-model conflict." if model_conflict else "Observation usability or essential noise integrity is insufficient; the expert abstains rather than assigning X."
-        elif clear_system and a_high_confidence and not equally_strong_alternative and comparison_support and not model_conflict and not colour_caps_A:
+        elif clear_system and a_high_confidence and not equally_strong_alternative and not model_conflict and not colour_caps_A:
             vote_category, categories = "A", ("A",)
             rationale = "A lens-specific geometry anchor is supported by quality-controlled colour or clean input-image observability, and no equally strong measured non-lens explanation remains."
             if legacy_geometry_only_A_used:

@@ -30,6 +30,9 @@ def project_stage(stage):
         rows.insert(0,dict(id='visual:initial_missing',operation='初始旧网络识别',status='not_recorded',
             source=None,provenance='missing',result={'explanation':'已保存初始Mask，但该次识别内部响应与逐步筛选未随运行封存。后续LLM调查记录见下方。'}))
     if not rows:
+        if stage.get('status')=='disabled':
+            return [dict(id=stage['id']+':disabled',operation='按当前协议暂停',status='disabled',source='workflow.json',
+                result={'explanation':stage.get('summary','独立复核暂时关闭。')})]
         if stage.get('status')=='not_run':
             return [dict(id=stage['id']+':not_run',operation='未执行',status='not_run',source=None,
                 result={'explanation':'本轮未执行该阶段；没有可回放的程序过程。'})]

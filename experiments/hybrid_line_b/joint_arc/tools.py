@@ -63,8 +63,8 @@ class JointTools(DeblendTools):
             if eid not in packet['evidence_ids']:packet['evidence_ids'].append(eid)
             if eid not in self.offered_evidence:self.offered_evidence.append(eid)
         # A changed partition is historical, but reviewers must still see its rationale/boundary.
-        for pid,p in list(self.partitions.items())[-4:]:
-            if p.get('applied_version')!=self.s.version:continue
+        applied=[(pid,p) for pid,p in self.partitions.items() if p.get('applied_version')==self.s.version][-4:]
+        for pid,p in applied:
             key=(self.s.version,pid)
             if key not in self.history_evidence:
                 self.history_evidence[key]=self.s.evidence('version_comparison',dict(view=dict(path=p['image_path'],sha256=file_sha(p['image_path'])),
@@ -73,7 +73,7 @@ class JointTools(DeblendTools):
             eid=self.history_evidence[key];pinned.append(p['image_path'])
             packet['evidence_ids'].append(eid);self.offered_evidence.append(eid)
         packet['text']['changed_partition_history']=[dict(proposal=pid,original_version=p['version'],decision=p.get('decision'),
-            current_version=self.s.version,evidence=self.history_evidence[(self.s.version,pid)]) for pid,p in self.partitions.items() if p.get('applied_version')==self.s.version]
+            current_version=self.s.version,evidence=self.history_evidence[(self.s.version,pid)]) for pid,p in applied]
         packet['images']=list(dict.fromkeys(packet['images'][:2]+pinned+packet['images'][2:]))[:6]
         # Generic pending images may be displaced by pinned Qs: never mark their receipts consumed.
         visible=[]

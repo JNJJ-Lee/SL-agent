@@ -2,7 +2,7 @@
 RECOMMENDED={'C104':'C104_r1','C030':'C030_r4','C048':'C048_r1','C250':'C250_r4','C006':'C006_r3'}
 CLOSURE_ROOT='closure_batch_20261126'
 SCOPED_ROOT='scoped_handoff_20261126'
-ACTIVE_ROOTS=('attachment_active_20261127','attachment_active_retry_20261127','attachment_active_v3_20261127')
+ACTIVE_ROOTS=('attachment_active_20261127','attachment_active_retry_20261127','attachment_active_v3_20261127','live_closure_v2_20261128','live_closure_retry_20261128','live_closure_fix_20261128')
 SCOPED_ROOTS=(SCOPED_ROOT,'scoped_handoff_retry_20261126')
 SCOPED_RECOMMENDED={case:case+'_r1' for case in ('C104','C250','C006')}
 CLOSURE_ROOTS=(CLOSURE_ROOT,'closure_batch_retry_20261126','closure_batch_v2_20261126',*SCOPED_ROOTS,*ACTIVE_ROOTS)
@@ -20,6 +20,13 @@ def annotate(runs):
         and ((row['case']+'_r1') if dataset in ACTIVE_ROOTS else (SCOPED_RECOMMENDED if dataset in SCOPED_ROOTS else CLOSURE_RECOMMENDED).get(row['case']))==row['name']}
     closure_cases=set(preferred)
     for row in runs:
+        if row.get('target')=='manual_fits_batch':
+            row['recommended']=row.get('workflow_completed',False)
+            row['reading_guide']=dict(result=(row.get('original_name','')+' · 本次导入FITS的实际运行结果。') if not row.get('outcome') else row['case_note'],
+                problem='评级为当前未校准规则输出；查看各H证据与未决项。',
+                foreground='本批从选定原始FITS重新计算前景，候选过程见前景节点。' if not row.get('outcome') else '尚无完整前景节点记录，不能据此判断拟合情况。',
+                run_number='每个文件单独保存结果。',recommendation='按本批实际完成情况查看，不沿用历史案例结论。')
+            continue
         closure=row['dataset'] in CLOSURE_ROOTS
         row['recommended']=(closure and preferred.get(row['case'])==row['dataset'] and ((row['case']+'_r1') if row['dataset'] in ACTIVE_ROOTS else CLOSURE_RECOMMENDED.get(row['case']))==row['name']) or (row['case'] not in closure_cases and row['dataset']=='joint_arc_20261126' and RECOMMENDED.get(row['case'])==row['name'])
         result,problem=RESULTS.get(row['case'],('这是以前的调试记录。','不是本轮推荐结果。'))
@@ -34,6 +41,7 @@ def annotate(runs):
             result='；'.join(details)+'。'
             if row['dataset'] in ACTIVE_ROOTS:
                 prefix='本轮主动分区全链：' if preferred.get(row['case'])==row['dataset'] else '本轮中断协议（已保留）：'
+                if row['dataset'].startswith('live_closure_'):prefix='新多波段冷启动整链：'
             elif row['dataset'] in SCOPED_ROOTS:
                 prefix='本批逐像收尾：' if preferred.get(row['case'])==row['dataset'] else '前一次逐像收尾记录：'
             elif row['dataset']=='closure_batch_v2_20261126':

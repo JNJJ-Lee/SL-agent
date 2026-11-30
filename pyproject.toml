@@ -7,7 +7,7 @@ name = "lens-expert-agent"
 version = "0.30.0"
 description = "Evidence-first expert reasoning agent for strong gravitational lens inspection"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.13"
 dependencies = [
   "astropy>=7.0",
   "matplotlib>=3.9",
