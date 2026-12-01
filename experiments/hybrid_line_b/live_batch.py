@@ -24,7 +24,7 @@ def scientific_sources(lane):
                    'src/expert_agent/schemas','src/expert_agent/models','src/expert_agent/knowledge'):
         bound.update({str(p.relative_to(lane)):file_sha(p) for p in (lane/folder).rglob('*')
                       if p.is_file() and p.suffix in ('.py','.json','.md') and '__pycache__' not in p.parts})
-    for folder in ('attachment_active','arc_attachments','peak_shape','scoped_handoff','closure_batch'):
+    for folder in ('attachment_active','arc_attachments','peak_shape','scoped_handoff','closure_batch','final_rating'):
         bound.update({str(p.relative_to(lane)):file_sha(p) for p in (lane/'experiments/hybrid_line_b'/folder).glob('*.py')})
     return bound
 

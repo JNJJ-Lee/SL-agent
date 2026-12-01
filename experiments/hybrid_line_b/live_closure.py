@@ -19,7 +19,7 @@ def apply_foreground_quality(doc,quality,fresh):
         doc.data_quality.flags=['b_fresh_foreground_quality_unknown']
 
 
-def finalize(tools,grading,complete):
+def finalize_legacy(tools,grading,complete):
     s=tools.s;out=s.directory/'grading';out.mkdir(exist_ok=True);rows=[];errors=[]
     # Only explicit final current-version selections, never fall back to drafts.
     ids=grading['preferred_systems'] if complete else []
@@ -54,3 +54,25 @@ def finalize(tools,grading,complete):
         workflow_completed=complete,read_only_post_run=False,same_run=True,errors=errors,
         expert_reference_used=False,calibrated=False)
     atomic_json(s.directory/'shadow_grade.json',clean(shadow));return shadow
+
+
+def finalize(tools,grading,complete):
+    """Final frozen rating from new-run measurements; no silent legacy fallback."""
+    from .final_rating.adapter import grade_saved,ENGINE
+    from .shadow_grading import _official
+    s=tools.s;colour=getattr(tools,'colour',None)
+    try:
+        if not complete or not grading.get('preferred_systems'):
+            result=dict(shadow_grade='insufficient',grade_status='not_ready',reason_code='incomplete_workflow',rules_engine=ENGINE,calibrated=True,expert_reference_used=False,errors=[])
+        else:
+            if colour:
+                colour.protected_support=__import__('numpy').logical_or.reduce(list(s.masks.values()))
+                selected_members=sorted({sid for hid in grading['preferred_systems'] for iid in s.relations['systems'][hid] for sid in s.relations['images'][iid]})
+                colour.measure(s.arrays,{sid:s.masks[sid] for sid in selected_members},s.center,tools._psf(),tools.foreground_method)
+            result=grade_saved(s.directory,preferred=grading['preferred_systems'])
+    except Exception as exc:
+        result=dict(shadow_grade='insufficient',grade_status='grading_failed',reason_code='final_rating_measurements_failed',rules_engine=ENGINE,calibrated=True,expert_reference_used=False,
+            errors=[dict(error=type(exc).__name__,detail=str(exc)[:800])],reason='新评级测量失败；未退回旧评级。')
+    result['official_grade']=_official(grading)
+    result['colour']=clean(colour.audit) if colour else dict(status='unavailable')
+    atomic_json(s.directory/'shadow_grade.json',clean(result));return result
