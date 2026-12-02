@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const base='experiments/hybrid_line_b/dashboard_ui/';
+const html=fs.readFileSync(base+'index.html','utf8'),source=fs.readFileSync(base+'app.js','utf8').replace(/\r\n/g,'\n');
+for(const old of ['程序评级离线实验','拼接与组合接口试验','第二种前景拟合','reference-button'])assert.ok(!html.includes(old),'obsolete UI: '+old);
+assert.ok(!source.includes('人工局部参考对照'),'reference comparison must not render');
+assert.match(html,/<a\b[^>]*id="human-edit"/,'editor should be a real link');
+assert.ok(!source.includes("if(ui.run)window.open"),'no silent no-run editor action');
+assert.ok(source.includes('编辑服务未启动'),'offline editor must explain startup');
+assert.ok(!source.includes('renderReference'),'reference rendering path must be removed');
+const element={textContent:JSON.stringify({data:{runs:[],images:{}},release:{}}),addEventListener(){}};
+const document={getElementById:()=>element,addEventListener(){}},window={addEventListener(){}};
+vm.runInNewContext(source.replace(/  render\(\);\n\}\)\(\);\n$/,'  window.editorUrl=editorUrl;\n})();\n'),{document,window,location:{hash:'#canvas'}});
+assert.equal(window.editorUrl(), 'http://127.0.0.1:8769/');
+assert.equal(window.editorUrl('batch::case'), 'http://127.0.0.1:8769/?run=batch%3A%3Acase');
+console.log('Final UI hides obsolete research/reference controls and has a usable editor entry.');

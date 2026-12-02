@@ -74,14 +74,17 @@ def serve(lane,port=8769,*,ready=None):
     controller=Controller(lane)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
-        def reply(self,data,status=200,kind='application/json; charset=utf-8'):
+        def reply(self,data,status=200,kind='application/json; charset=utf-8',public_health=False):
             body=json.dumps(data,ensure_ascii=False,allow_nan=False).encode() if kind.startswith('application/json') else data
-            self.send_response(status);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
+            self.send_response(status)
+            if public_health:self.send_header('Access-Control-Allow-Origin','*')
+            self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
         def valid_host(self):return self.headers.get('Host')==f'127.0.0.1:{self.server.server_port}'
         def do_GET(self):
             if not self.valid_host():return self.reply({'error':'invalid host'},403)
             url=urlsplit(self.path);q=parse_qs(url.query)
             try:
+                if url.path=='/health':return self.reply(dict(service='lensagent-human',ready=True),public_health=True)
                 if url.path=='/':return self.reply((UI/'human.html').read_bytes().replace(b'__RUN_TOKEN__',controller.token.encode()),kind='text/html; charset=utf-8')
                 if url.path=='/sample':return self.reply(controller.sample(q.get('id',[''])[0]))
                 if url.path=='/draft':return self.reply(controller.draft(q.get('id',[''])[0]))

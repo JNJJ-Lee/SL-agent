@@ -19,7 +19,15 @@
   function runTime(r){const t=r.timeline;if(!t?.first_at)return '时间未记录';const d=new Date(t.first_at);if(!Number.isFinite(d.getTime()))return '时间未记录';return (t.source==='recorded_operations'?'操作记录 ':'文件时间 ')+d.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' 北京时间';}
   const batchNames={scoped_handoff_retry_20261126:'逐像接口修复 · 最终验证',scoped_handoff_20261126:'逐像接口修复 · 首次运行',closure_batch_v2_20261126:'旧版显式收尾 · 验证',closure_batch_retry_20261126:'旧版显式收尾 · 开发',closure_batch_20261126:'连接失败记录',joint_arc_20261126:'跨弧段调查',arc_deblend_20261126:'早期亮峰分离',node_workflow:'早期完整节点'};
   function button(text,cls,fn){const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;}
-  $('human-edit').onclick=()=>{if(ui.run)window.open('http://127.0.0.1:8769/?run='+encodeURIComponent(ui.run.id),'_blank','noopener');};
+  function editorUrl(identity){return 'http://127.0.0.1:8769/'+(identity?'?run='+encodeURIComponent(identity):'');}
+  function updateEditorLink(){const link=$('human-edit');link.href=editorUrl(ui.run?.id);link.title=ui.run?'校正当前样本':'打开人工校正，选择已完成样本';}
+  async function checkEditorService(){
+    const hint=$('editor-connection');if(typeof fetch!=='function')return;
+    try{const response=await fetch('http://127.0.0.1:8769/health',{cache:'no-store',signal:AbortSignal.timeout(2000)});const info=await response.json();if(info.service!=='lensagent-human')throw Error('wrong service');hint.textContent='人工校正服务已连接';}
+    catch(error){hint.textContent='编辑服务未启动或无法连接。请双击“启动B线.cmd”，再打开人工校正。';}
+  }
+  $('human-edit').addEventListener('pointerenter',checkEditorService);
+  $('human-edit').addEventListener('focus',checkEditorService);
   function imageCard(ref){
     const b=button('','image-card',()=>openImage(ref));b.setAttribute('aria-label','放大 '+ref.label);
     const wrap=el('div','image-wrap'),img=el('img');img.src=DATA.images[ref.image_id].src;img.alt=ref.label;img.loading='lazy';
@@ -59,6 +67,7 @@
     });if(older.children.length>1)nav.append(older);if(!groups.size)nav.append(el('p','muted','没有匹配的运行。'));
   }
   function render(){
+    updateEditorLink();
     document.body.classList.toggle('canvas-shell',ui.view==='canvas');
     const route=ui.view==='canvas'?'#canvas':'#backend';if(location.hash!==route)location.hash=route;
     syncSidebar();renderSidebar();renderNodeNav();const r=ui.run;if(!r){$('run-title').textContent='暂无运行记录';$('content').replaceChildren(el('p','no-data','完成一次实验后，批准同步即可在这里浏览。'));return;}
@@ -81,7 +90,6 @@
     });
     const content=$('content');content.replaceChildren();
     if(ui.mode==='overview')renderOverview(content);
-    else if(ui.mode==='reference')renderReference(content);
     else if(ui.mode==='all')r.stages.forEach((s,i)=>{const d=el('details','all-node');d.open=true;d.append(el('summary','',String(i+1).padStart(2,'0')+'  '+s.title+' · '+(statusName[s.status]||s.status)),nodePanel(s));content.append(d);});
     else content.append(nodePanel(r.stages.find(s=>s.id===ui.node)));
   }
@@ -187,21 +195,6 @@
     const grid=el('details','raw');grid.append(el('summary','','展开各结构独立像素图（'+data.structures.length+'个）'));
     const cards=el('div','gallery');data.structures.forEach(r=>cards.append(imageCard(r.views.local.support)));grid.append(cards);area.append(grid);return area;
   }
-  function renderReference(target){
-    const p=el('section','panel');p.append(el('h2','','人工局部参考对照'),el('p','node-description','人工参考只在全部预测封存后用于本地评价，模型未看到这些图。历史partial形态参考不等于完整专家弧像真值。'));
-    const ev=ui.run.reference.evaluation,metrics=el('div','reference-stats');
-    if(ev.stitch&&ev.system){
-      p.append(el('p','note',ev.eligibility==='not_eligible'?'人工记录仍是草稿，不计入正式覆盖率。':'以下为已提交的部分正参考覆盖，不是准确率；未知与有效子集不算错误。'));
-      [['拼接候选池覆盖',ev.stitch.candidate_pool_reference_groups_covered,ev.stitch.reference_count],['拼接最终保留覆盖',ev.stitch.final_reference_groups_covered,ev.stitch.reference_count],['系统候选池覆盖',ev.system.candidate_pool_reference_covered,ev.system.reference_count],['系统最终保留覆盖',ev.system.final_reference_covered,ev.system.reference_count]].forEach(([label,v,n])=>{const x=el('div');x.append(el('strong','',v==null?'未计分':`${v} / ${n}`),document.createTextNode(label));metrics.append(x);});
-      p.append(el('p','note',`最终拼接状态：${decisionName[ev.stitch.final_selection_status]||ev.stitch.final_selection_status}；最终系统状态：${decisionName[ev.system.final_selection_status]||ev.system.final_selection_status}。暂缓或未完成时不冒充已给答案。`));
-      const notation=groups=>groups.map(g=>'['+g.join(' + ')+']').join(' + ');
-      if(ev.reference_system_members?.length){p.append(el('h3','','人工参考系统（封存后映射到当前S）'));ev.reference_system_members.forEach(g=>p.append(el('p','note',notation(g))));}
-      if(ev.selected_system_members?.length){p.append(el('h3','','LLM最终保留系统'));ev.selected_system_members.forEach(row=>p.append(el('p','note',notation(row.groups))));}
-    }else{[['旧Mask覆盖',ev.baseline?.reference_coverage],['最终Mask覆盖',ev.final?.reference_coverage]].forEach(([label,v])=>{const x=el('div');x.append(el('strong','',v==null?'—':number(v*100,1)+'%'),document.createTextNode(label));metrics.append(x);});const delta=el('div');delta.append(el('strong','',ev.changed_pixels==null?'—':number(ev.changed_pixels)),document.createTextNode('改变像素'));metrics.append(delta);}p.append(metrics);
-    const gallery=el('div','gallery reference-gallery');ui.run.reference.images.forEach(im=>gallery.append(imageCard(im)));p.append(gallery);if(!ui.run.reference.images.length)p.append(el('p','empty-state',ev.stitch?'本例使用结构成员参考，覆盖统计见上方；没有另附人工像素叠加图。':'本次没有可用人工对照。'));
-      if(ui.run.reference.controls?.length){p.append(el('h3','','已知几何的工具对照（非LLM结果）'),el('p','note','程序给定峰位置，检查工具是否误伤弧；分水岭候选在弧上亮结和干净弧中可移出大量真弧。橙色不代表污染。'));const controls=el('div','gallery');ui.run.reference.controls.forEach(im=>controls.append(imageCard(im)));p.append(controls);}
-    const legend=el('p','note');legend.append(el('span','legend-red','红：程序Mask边界　'),el('span','legend-green','绿：历史partial参考　'),document.createTextNode('黄：重合边界。范围外像素未知，不按误检计；覆盖率不是分割准确率。'));p.append(legend);target.append(p);
-  }
   let currentImage=null,scale=1;
   function zoom(value){if(!currentImage)return;scale=Math.min(8,Math.max(.1,value));const info=DATA.images[currentImage.image_id];$('full-image').style.width=Math.round(info.width*scale)+'px';$('zoom-label').textContent=Math.round(scale*100)+'%';}
   function fit(){if(!currentImage)return;const info=DATA.images[currentImage.image_id],v=$('image-viewport');zoom(Math.min((v.clientWidth-44)/info.width,(v.clientHeight-44)/info.height,1));}
@@ -216,7 +209,7 @@
   $('drawer-close').onclick=()=>{closeDrawer();};
   $('drawer-detail').onclick=()=>{ui.view='detail';ui.mode='node';ui.tabs[ui.node]='process';closeDrawer();render();const target=[...$('content').getElementsByTagName('details')].find(d=>d.id==='event-'+ui.event);(target||$('content')).scrollIntoView({block:'start'});};
   $('canvas-view').onclick=()=>{ui.view='canvas';render();};$('detail-view').onclick=()=>{ui.view='detail';closeDrawer();render();};
-  $('compact').onclick=()=>{ui.mode='overview';render();};$('expand').onclick=()=>{ui.mode='all';render();};$('reference-button').onclick=()=>{ui.view='detail';closeDrawer();ui.mode='reference';render();$('content').scrollIntoView({behavior:'smooth'});};
+  $('compact').onclick=()=>{ui.mode='overview';render();};$('expand').onclick=()=>{ui.mode='all';render();};
   function syncSidebar(){const open=document.body.classList.contains('sidebar-open'),pinned=ui.view==='detail'&&window.innerWidth>=761;$('menu').setAttribute('aria-expanded',String(open||pinned));$('sidebar').inert=!(open||pinned);$('sidebar-scrim').hidden=pinned||!open;}
   function closeSidebar(){document.body.classList.remove('sidebar-open');syncSidebar();}
   $('all-trees').onclick=()=>{closeDrawer();$('investigation-canvas').expandAll();};

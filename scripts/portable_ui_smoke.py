@@ -24,12 +24,21 @@ try:
     assert len(ports)==2,''.join(seen)
     assert ports['human']!=ports['import']
     assert b'<html' in get(ports['human'],'/').lower()
+    health=urllib.request.Request(ports['human']+'/health',headers={'Origin':'null'})
+    with urllib.request.urlopen(health,timeout=10) as response:
+        assert response.headers.get('Access-Control-Allow-Origin')=='*'
+        assert json.loads(response.read())=={'service':'lensagent-human','ready':True}
+    with urllib.request.urlopen(ports['human']+'/',timeout=10) as response:
+        assert response.headers.get('Access-Control-Allow-Origin') is None
     assert get(ports['human'],'/ui/human.js')
     assert get(ports['human'],'/ui/human.css')
     assert isinstance(json.loads(get(ports['human'],'/runs')),list)
     assert b'<html' in get(ports['import'],'/').lower()
     assert isinstance(json.loads(get(ports['import'],'/status')),dict)
     overview=get(ports['import'],'/overview').decode('utf8')
+    for removed in ('reference-button','人工局部参考对照','拼接与组合接口试验','第二种前景拟合','程序评级离线实验'):
+        assert removed not in overview,removed
+    assert 'id="human-edit"' in overview and '编辑服务未启动' in overview
     assert ports['human'] in overview
     assert ports['import'] in overview and 'file:///' not in overview
     assert b'__IMPORT_PORT__' not in get(ports['human'],'/ui/human.js')
