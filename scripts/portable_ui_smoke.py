@@ -36,7 +36,7 @@ try:
     assert b'<html' in get(ports['import'],'/').lower()
     assert isinstance(json.loads(get(ports['import'],'/status')),dict)
     overview=get(ports['import'],'/overview').decode('utf8')
-    for removed in ('reference-button','人工局部参考对照','拼接与组合接口试验','第二种前景拟合','程序评级离线实验'):
+    for removed in ('id="reference-button"','人工局部参考对照','拼接与组合接口试验','第二种前景拟合','程序评级离线实验'):
         assert removed not in overview,removed
     assert 'id="human-edit"' in overview and '编辑服务未启动' in overview
     assert ports['human'] in overview

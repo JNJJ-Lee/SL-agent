@@ -3,7 +3,7 @@
   "edition": "2026-12-02-final-ui",
   "code_only": true,
   "accepted_source_fingerprint": "e8289aa32750e64ee46c40f7eaffc35e51cd95420b6bf071249239e2f8fa3aac",
-  "previous_release": "fede5a9035562d42722b5f5a348a10869ecdec07",
+  "previous_release": "c326f23d90a92aac0c34bbbd858a010d5153b735",
   "scientific_scope": "Previous accepted B foreground/detection/boundary/stitching/system/human UI unchanged; final frozen monotone grading, primary selection and fresh measurement adapter; structure-level color measurement before grading; no author cache required",
   "portable_adapters": [
     "environment.py own-user credentials",
@@ -128,7 +128,7 @@
     "scripts/grouping_cohort_20261101.py": "68eb47280857e83e20d499c9d429ac84f3b5085669b9b0f8017a05a79d53f56d",
     "scripts/infer_system_proposals_20261102.py": "c1fd4b86b862d705c47a2c7ce9f9c411c94f26482d6255893211e3e3ca5e2103",
     "scripts/portable_smoke.py": "1b0dc43112d7434dfda2275b63927dc3a42b99d1aa7f6ba53cb18fe01bf36537",
-    "scripts/portable_ui_smoke.py": "32888e352f724e6a2b9d3906a17b5edfd43fe47b90007e70550f10d0ae994c17",
+    "scripts/portable_ui_smoke.py": "2acfefeb50a40806185a8054736aa69c7f0e79476965a7ae973f5025c4c99021",
     "scripts/train_grouping_relations_20261102.py": "a00e74c5cf069721c17d23762e3b7b510de8f54608241cc2bac0a5eb9c01b54a",
     "scripts/train_system_proposals_20261102.py": "f5bc2c157248a3962326db2e53ada2bfd73b8ba7181d2ca7eb9fd0d6a6d3a504",
     "scripts/view_grouping_annotation_20261101.py": "fd0873c571579b0190b48ec802cf96d99c1be7de2f92593d897281e9183e4cee",
